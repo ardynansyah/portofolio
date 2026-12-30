@@ -17,9 +17,9 @@ interface MarqueeSegment {
 
 const SEGMENTS: readonly MarqueeSegment[] = [
   { text: 'REACT & TYPESCRIPT', style: 'accent' },
-  { text: 'FRONTEND ENGINEERING', style: 'stroke' },
-  { text: 'PERFORMA TINGGI', style: 'accent' },
-  { text: 'BROWSER NATIVE', style: 'stroke' },
+  { text: 'WEBRTC & CANVAS', style: 'stroke' },
+  { text: 'TAILWIND & VITE', style: 'accent' },
+  { text: 'PWA & WEB AUDIO', style: 'stroke' },
 ]
 
 function BoltDivider() {

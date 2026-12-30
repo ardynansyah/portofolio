@@ -57,7 +57,6 @@ export interface ProcessStep {
 
 export interface EngineeringMetric {
   readonly value: number
-  readonly prefix?: string
   readonly suffix: string
   readonly label: string
   readonly sublabel: string
@@ -102,14 +101,14 @@ export const PROJECTS: readonly Project[] = [
     title: 'Notara',
     category: 'Kasir & Asisten Suara',
     metricHighlight: 'Voice POS',
-    metricLabel: 'input transaksi UMKM',
+    metricLabel: 'input transaksi warung',
     summary:
-      'Aplikasi web kasir dan asisten toko berbasis suara untuk operasional UMKM/warung.',
+      'Kasir web dan asisten toko berbasis perintah suara untuk warung. Penjual cukup menyebut nama barang dan jumlah agar langsung tercatat ke nota.',
     engineeringNote:
-      'Alur input transaksi cepat berbasis perintah suara, state keranjang deterministik, dan antarmuka kasir responsif untuk transaksi harian.',
+      'Input keranjang lewat perintah suara, perhitungan total nota deterministik, dan tampilan kasir yang cepat dipakai di layar kecil.',
     stack: ['React', 'TypeScript', 'Tailwind CSS'],
     year: '2026',
-    domainLabel: 'POS / VOICE ASSISTANT',
+    domainLabel: 'Notara POS',
     repoUrl: 'https://github.com/ardynansyah',
     screenshotAlt: 'Preview antarmuka aplikasi kasir suara Notara',
   },
@@ -118,15 +117,15 @@ export const PROJECTS: readonly Project[] = [
     number: '02',
     title: 'Dompet Recap',
     category: 'Progressive Web App',
-    metricHighlight: 'Offline',
-    metricLabel: 'PWA & kartu ringkasan',
+    metricHighlight: 'Offline PWA',
+    metricLabel: 'filter kategori & ekspor',
     summary:
-      'Progressive Web App (PWA) pelacak pengeluaran pribadi dengan filter kategori dan kartu ringkasan yang siap dibagikan.',
+      'PWA pencatat pengeluaran pribadi yang tetap jalan saat offline. Pengguna bisa menyaring transaksi per kategori, membaca grafik Recharts, dan menyimpan kartu ringkasan bulanan.',
     engineeringNote:
-      'Arsitektur offline-first, visualisasi pengeluaran per kategori yang ringan dengan Recharts, dan ekspor kartu ringkasan siap pakai.',
+      'Penyimpanan lokal offline-first, grafik pengeluaran dengan Recharts, dan ekspor kartu ringkasan siap bagikan.',
     stack: ['React', 'Vite', 'PWA', 'Recharts'],
     year: '2026',
-    domainLabel: 'FINANCE / PWA',
+    domainLabel: 'Dompet Recap PWA',
     repoUrl: 'https://github.com/ardynansyah',
     screenshotAlt: 'Preview antarmuka pelacak pengeluaran PWA Dompet Recap',
   },
@@ -134,16 +133,16 @@ export const PROJECTS: readonly Project[] = [
     id: 'repulse',
     number: '03',
     title: 'Repulse',
-    category: 'Web App Pencatat Latihan',
+    category: 'Pencatat Latihan Gym',
     metricHighlight: 'Web Audio',
-    metricLabel: 'timer & IndexedDB alarm',
+    metricLabel: 'timer & IndexedDB',
     summary:
-      'Aplikasi web pencatat latihan gym dengan floating rest timer berbasis Web Audio API dan alarm kustom via IndexedDB.',
+      'Pencatat set dan beban latihan gym dengan floating rest timer yang tetap berjalan saat berpindah gerakan. Alarm dibangkitkan lewat Web Audio API dengan file audio kustom di IndexedDB.',
     engineeringNote:
-      'Timer istirahat persisten tanpa jeda antar set, sintesis dan pemutaran sinyal audio melalui Web Audio API, serta penyimpanan audio lokal via IndexedDB.',
+      'Rest timer persisten antar latihan, sintesis sinyal suara lewat Web Audio API, dan simpan file alarm kustom di IndexedDB.',
     stack: ['React', 'TypeScript', 'Web Audio API'],
     year: '2025',
-    domainLabel: 'TRAINING / AUDIO API',
+    domainLabel: 'Repulse Web App',
     repoUrl: 'https://github.com/ardynansyah',
     screenshotAlt: 'Preview antarmuka pencatat latihan gym Repulse',
   },
@@ -152,12 +151,12 @@ export const PROJECTS: readonly Project[] = [
     number: '04',
     title: 'UD Tresnojoyo',
     category: 'Website Komersial',
-    metricHighlight: 'Edge CDN',
-    metricLabel: 'Cloudflare Pages & SEO',
+    metricHighlight: 'Cloudflare',
+    metricLabel: 'Pages & SEO teknis',
     summary:
-      'Website komersial yang di-deploy di Cloudflare Pages (ud-tresnojoyo.com) untuk supplier grosir dan eceran semangka.',
+      'Website katalog dan pemesanan untuk supplier grosir dan eceran semangka di ud-tresnojoyo.com. Dibangun dengan React, Vite, dan metadata SEO teknis lalu dirilis di Cloudflare Pages.',
     engineeringNote:
-      'Dibangun dengan fokus kecepatan muat halaman, struktur metadata SEO teknis, dan presentasi katalog produk grosir yang langsung dapat dihubungi.',
+      'Halaman katalog ringan dengan metadata SEO teknis dan akses langsung ke kontak pemesanan grosir.',
     stack: ['React', 'Vite', 'Tailwind CSS', 'SEO'],
     year: '2025',
     domainLabel: 'ud-tresnojoyo.com',
@@ -170,14 +169,14 @@ export const PROJECTS: readonly Project[] = [
     title: 'GoPhotobooth',
     category: 'Kamera Web Client-Side',
     metricHighlight: 'Canvas 2D',
-    metricLabel: 'WebRTC tanpa upload server',
+    metricLabel: 'WebRTC tanpa server',
     summary:
-      'Aplikasi photobooth web client-side dengan tangkapan kamera WebRTC, rendering strip HTML5 Canvas, dan filter kustom.',
+      'Photobooth web yang memproses foto sepenuhnya di browser tanpa upload ke server. Kamera diambil lewat WebRTC, diberi filter piksel kustom, lalu disusun menjadi photo strip lewat HTML5 Canvas.',
     engineeringNote:
-      'Pemrosesan frame kamera real-time sepenuhnya di browser tanpa upload server, komposisi strip foto resolusi tinggi, dan pipeline filter piksel kustom.',
+      'Pemrosesan frame kamera langsung di browser menggunakan WebRTC, filter piksel kustom, dan render strip resolusi tinggi di HTML5 Canvas.',
     stack: ['React', 'WebRTC', 'HTML5 Canvas'],
     year: '2025',
-    domainLabel: 'WEBRTC / CANVAS',
+    domainLabel: 'GoPhotobooth',
     repoUrl: 'https://github.com/ardynansyah',
     screenshotAlt: 'Preview aplikasi kamera browser GoPhotobooth',
   },
@@ -187,42 +186,42 @@ export const STICKY_DISCIPLINES: readonly StickyDisciplineCard[] = [
   {
     id: 'core-frontend',
     index: '01',
-    kicker: 'FONDASI KOMPONEN & TIPE',
+    kicker: 'Komponen dan kontrak tipe',
     title: 'Core Frontend',
     description:
-      'Membangun aplikasi React dan TypeScript dengan arsitektur komponen modular, kontrak data ketat tanpa celah, dan siklus render yang terukur.',
+      'Menulis komponen React dengan TypeScript strict tanpa any, custom hooks untuk logika state, dan manipulasi grafis 2D langsung lewat HTML5 Canvas.',
     tags: ['React', 'TypeScript', 'JavaScript (ES6+)', 'HTML5 / Canvas'],
-    caption: 'strict typing · modular state · zero any',
+    caption: 'TypeScript strict · custom hooks · Canvas 2D',
   },
   {
     id: 'styling-motion',
     index: '02',
-    kicker: 'GRID EDITORIAL & KOREOGRAFI',
+    kicker: 'Layout responsif dan animasi',
     title: 'Styling & Motion',
     description:
-      'Sistem layout berbasis grid Swiss yang responsif di seluruh perangkat, dipadukan dengan koreografi animasi berbasis scroll dan fisika yang halus.',
-    tags: ['Tailwind CSS', 'Framer Motion', 'Layout Responsif', 'Scroll Choreography'],
-    caption: 'gpu transforms · 60-120fps · reduced-motion ready',
+      'Menyusun layout responsif dari layar 320px hingga desktop dengan Tailwind CSS, serta transisi Framer Motion yang hanya menganimasikan transform dan opacity.',
+    tags: ['Tailwind CSS', 'Framer Motion', 'Layout Responsif', 'Animasi Scroll'],
+    caption: 'Tailwind CSS · Framer Motion · reduced-motion',
   },
   {
     id: 'browser-apis',
     index: '03',
-    kicker: 'KAPABILITAS BROWSER NATIVE',
+    kicker: 'Fitur bawaan browser',
     title: 'Browser APIs',
     description:
-      'Memaksimalkan fitur native browser—dari tangkapan kamera WebRTC, grafis HTML5 Canvas, sintesis Web Audio API, hingga penyimpanan lokal IndexedDB dan PWA.',
+      'Memakai langsung API browser tanpa bergantung pada server tambahan: tangkapan kamera WebRTC, audio timer Web Audio API, penyimpanan lokal IndexedDB, dan cache offline PWA.',
     tags: ['PWA / Offline', 'WebRTC', 'Web Audio API', 'IndexedDB'],
-    caption: 'client-side processing · zero unnecessary bloat',
+    caption: 'WebRTC · Web Audio · IndexedDB · PWA',
   },
   {
     id: 'tooling-deploy',
     index: '04',
-    kicker: 'BUILD CEPAT & RILIS EDGE',
+    kicker: 'Build dan rilis produksi',
     title: 'Tooling & Deploy',
     description:
-      'Pipeline pengembangan modern dengan build Vite super cepat, linting ketat, alur Git terstruktur, dan distribusi otomatis di jaringan edge global.',
+      'Bundling dengan Vite, pengecekan tipe tsc dan oxlint sebelum commit di Git, lalu deploy otomatis ke Vercel dan Cloudflare Pages.',
     tags: ['Vite', 'Git & GitHub', 'Vercel', 'Cloudflare Pages'],
-    caption: 'vite build · strict tsc · edge cdn',
+    caption: 'Vite · GitHub · Vercel · Cloudflare Pages',
   },
 ]
 
@@ -230,84 +229,84 @@ export const PROCESS_STEPS: readonly ProcessStep[] = [
   {
     step: 'STEP 01',
     timeframe: 'Arsitektur',
-    title: 'Struktur & Kontrak Tipe',
+    title: 'Tipe data dan struktur komponen',
     description:
-      'Memecah kebutuhan fitur menjadi hirarki komponen bersih, definisi TypeScript ketat, dan alur state yang mudah diprediksi sebelum menulis UI.',
+      'Menentukan bentuk state, antarmuka TypeScript, dan pembagian komponen terlebih dahulu supaya fitur mudah ditambah tanpa merusak bagian lain.',
   },
   {
     step: 'STEP 02',
     timeframe: 'Implementasi',
-    title: 'UI Presisi & Motion Halus',
+    title: 'Bangun UI dan logika browser',
     description:
-      'Menerjemahkan layout grid responsif dengan Tailwind CSS, interaksi Framer Motion berbasis GPU, serta pemanfaatan Browser API yang tepat guna.',
+      'Menyusun tampilan responsif dengan Tailwind CSS, menyambungkan WebRTC, Web Audio, atau IndexedDB sesuai kebutuhan fitur, dan menambahkan transisi yang fungsional.',
   },
   {
     step: 'STEP 03',
     timeframe: 'Produksi',
-    title: 'Audit Performa & Deploy',
+    title: 'Cek build dan rilis',
     description:
-      'Memastikan build bersih tanpa error, responsif dari 320px hingga desktop lebar, lalu merilis otomatis ke Vercel atau Cloudflare Pages.',
+      'Menjalankan pengecekan tipe, linting, dan uji tampilan dari layar 320px hingga desktop sebelum di-deploy ke Vercel atau Cloudflare Pages.',
   },
 ]
 
 export const ENGINEERING_METRICS: readonly EngineeringMetric[] = [
   {
     value: 5,
-    prefix: '0',
-    suffix: '+',
-    label: 'proyek web produksi',
-    sublabel: 'dari kasir suara hingga photobooth',
+    suffix: '',
+    label: 'Proyek web selesai',
+    sublabel: 'Notara, Dompet Recap, Repulse, UD Tresnojoyo, GoPhotobooth',
   },
   {
     value: 100,
     suffix: '%',
     label: 'TypeScript strict',
-    sublabel: 'kontrak tipe aman tanpa any',
-  },
-  {
-    value: 60,
-    suffix: 'fps',
-    label: 'target kelancaran gerak',
-    sublabel: 'GPU transform & canvas 2D',
+    sublabel: 'Kontrak tipe eksplisit tanpa any',
   },
   {
     value: 4,
-    prefix: '0',
-    suffix: '+',
-    label: 'Browser API native',
-    sublabel: 'Canvas, WebRTC, Web Audio, PWA',
+    suffix: '',
+    label: 'API browser dipakai',
+    sublabel: 'Canvas, WebRTC, Web Audio, IndexedDB',
+  },
+  {
+    value: 2,
+    suffix: '',
+    label: 'Platform rilis aktif',
+    sublabel: 'Vercel dan Cloudflare Pages',
   },
 ]
 
 export const MANIFESTO_TEXT =
-  'Antarmuka yang baik bukan sekadar rapi di permukaan—melainkan cepat dimuat, terstruktur kuat dengan TypeScript, halus saat digulir, dan andal dipakai untuk kebutuhan operasional nyata setiap hari.'
+  'Saya membangun aplikasi web dengan React, TypeScript, dan API bawaan browser: dari kasir suara untuk warung, pencatat pengeluaran offline, sampai photobooth kamera tanpa server.'
 
 export const MANIFESTO_ACCENT_WORDS: readonly string[] = [
-  'cepat',
+  'React,',
   'TypeScript,',
-  'halus',
-  'operasional',
-  'nyata',
+  'kasir',
+  'suara',
+  'offline,',
+  'tanpa',
+  'server.',
 ]
 
 export const ENGINEERING_PRINCIPLES: readonly EngineeringPrinciple[] = [
   {
     code: 'P-01',
-    title: 'Performa dari Baris Pertama',
+    title: 'Bundle ringan dan cepat dimuat',
     description:
-      'Setiap interaksi, aset, dan render siklus komponen dijaga tetap ringan agar aplikasi terasa instan bahkan pada perangkat mobile menengah.',
+      'Memilih dependensi seperlunya, mengompres aset gambar, dan menjaga animasi hanya memakai transform dan opacity agar tetap lancar di ponsel kelas menengah.',
   },
   {
     code: 'P-02',
-    title: 'TypeScript Tanpa Kompromi',
+    title: 'Kontrak tipe jelas di TypeScript',
     description:
-      'Struktur data dan state didefinisikan eksplisit tanpa celah, mempermudah pemeliharaan jangka panjang dan kolaborasi tim.',
+      'Setiap props komponen, struktur data, dan state ditulis dalam strict mode sehingga bug tertangkap saat kompilasi sebelum sampai ke pengguna.',
   },
   {
     code: 'P-03',
-    title: 'Browser API sebagai Kekuatan',
+    title: 'Kerjakan di browser bila memungkinkan',
     description:
-      'Memaksimalkan kapabilitas native browser—Canvas, WebRTC, Web Audio API, IndexedDB, hingga PWA—tanpa membebani bundle dengan dependensi berlebih.',
+      'Tugas seperti tangkapan kamera WebRTC, olah gambar Canvas, alarm Web Audio, dan simpan data IndexedDB dijalankan langsung di sisi klien tanpa biaya server tambahan.',
   },
 ]
 

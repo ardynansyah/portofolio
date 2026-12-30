@@ -189,7 +189,7 @@ function RepulseMockup({ compact }: MockupProps) {
       <div className="flex items-center justify-between border-b border-[#27272A]/80 pb-2.5">
         <div>
           <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[#FAFAFA] uppercase">
-            REPULSE // PUSH DAY
+            REPULSE &middot; PUSH DAY
           </span>
         </div>
         <span className="font-mono-meta text-[10px] text-[#A1A1AA]">SET 3/4</span>
@@ -289,7 +289,7 @@ function GoPhotoboothMockup({ compact }: MockupProps) {
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#64DFDF]" />
           <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[#FAFAFA] uppercase">
-            GOPHOTOBOOTH // WEBRTC
+            GOPHOTOBOOTH &middot; WEBRTC
           </span>
         </div>
         <span className="font-mono-meta text-[10px] text-[#A1A1AA]">CLIENT-SIDE</span>

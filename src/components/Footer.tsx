@@ -65,27 +65,21 @@ export function Footer() {
         {/* Bagian utama ajakan kolaborasi */}
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="font-mono-meta text-[11px] tracking-widest text-[#64DFDF] uppercase">
-              05 // SIAP BERKOLABORASI
-            </p>
             <MaskedHeading
               as="h2"
-              lines={['Mari bangun sesuatu', 'yang tajam']}
-              accentDot
-              className="mt-4 text-[clamp(2.3rem,5.8vw,5.1rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
+              lines={['Butuh Frontend', 'Web Developer?']}
+              className="text-[clamp(2.3rem,5.8vw,5.1rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
             />
             <p className="mt-6 max-w-[52ch] text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
-              Terbuka untuk posisi Frontend Web Developer, kolaborasi produk digital, maupun
-              pengembangan aplikasi web yang mengutamakan kecepatan dan kerapian kode.
+              Tersedia untuk posisi Frontend Web Developer maupun pengerjaan aplikasi web berbasis
+              React, TypeScript, dan Tailwind CSS dari Jakarta.
             </p>
           </div>
 
           {/* Tombol Salin Email sekali klik */}
           <div className="lg:col-span-4 lg:flex lg:flex-col lg:items-end">
             <div className="w-full rounded-xl border border-[#27272A]/80 bg-[#121215] p-5 lg:max-w-[360px]">
-              <span className="block font-mono-meta text-[10px] tracking-widest text-[#71717A] uppercase">
-                EMAIL LANGSUNG
-              </span>
+              <span className="block font-mono-meta text-[11px] text-[#71717A]">Email langsung</span>
               <p className="mt-1.5 break-all font-mono-meta text-sm text-[#FAFAFA]">
                 {PROFILE.email}
               </p>
@@ -103,7 +97,7 @@ export function Footer() {
                 {copied ? (
                   <>
                     <Check className="h-4 w-4 text-[#64DFDF]" aria-hidden="true" />
-                    <span>Tersalin!</span>
+                    <span>Email tersalin</span>
                   </>
                 ) : (
                   <>
@@ -131,7 +125,7 @@ export function Footer() {
               className="group flex min-h-[84px] items-center justify-between px-5 py-5 transition-colors duration-150 hover:bg-[#18181C] sm:px-6"
             >
               <div>
-                <span className="block font-mono-meta text-[10px] tracking-widest text-[#71717A] uppercase">
+                <span className="block font-mono-meta text-[11px] text-[#71717A]">
                   {link.label}
                 </span>
                 <span className="mt-1 block text-sm font-medium text-[#FAFAFA]">
@@ -153,7 +147,7 @@ export function Footer() {
               ardynansyah<span className="text-[#64DFDF]">.</span>
             </span>
             <span className="text-[#3F3F46]" aria-hidden="true">
-              /
+              &middot;
             </span>
             <p>
               &copy; {PROFILE.copyrightYear} {PROFILE.fullName}
@@ -163,7 +157,7 @@ export function Footer() {
             <span className="h-1.5 w-1.5 rounded-full bg-[#64DFDF]" aria-hidden="true" />
             <span>JAKARTA, ID</span>
             <span className="text-[#3F3F46]" aria-hidden="true">
-              //
+              &middot;
             </span>
             <time className="tabular-nums text-[#FAFAFA]" dateTime={jakartaTime}>
               {jakartaTime} WIB

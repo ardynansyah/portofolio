@@ -590,9 +590,9 @@ export function HeroWorkShowcase({
                 transition={{ duration: 0.45, delay: 0.14, ease: SWISS_EASE }}
                 className="mt-6 max-w-[48ch] text-base leading-[1.65] text-[#A1A1AA] sm:text-lg"
               >
-                <span className="font-medium text-[#FAFAFA]">{PROFILE.role}</span> yang fokus
-                membangun aplikasi web modern dengan React, TypeScript, dan performa tinggi di
-                setiap perangkat.
+                <span className="font-medium text-[#FAFAFA]">{PROFILE.role}</span> di Jakarta.
+                Membangun aplikasi web dengan React, TypeScript, Tailwind CSS, dan API browser
+                seperti WebRTC, Web Audio, serta HTML5 Canvas.
               </motion.p>
 
               <motion.div
@@ -627,7 +627,7 @@ export function HeroWorkShowcase({
               </motion.div>
             </div>
 
-            {/* Kolom Kanan (6 kolom) — Stage Tangan Menengadah + Cincin Orbit + Tech Stack Badges */}
+            {/* Kolom Kanan (6 kolom): Stage Tangan Menengadah + Cincin Orbit + Tech Stack Badges */}
             <div className="min-w-0 lg:col-span-6">
               <div
                 ref={heroStageRef}
@@ -738,20 +738,18 @@ export function HeroWorkShowcase({
           {/* Header Selected Work */}
           <div className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono-meta text-[11px] tracking-widest text-[#64DFDF] uppercase">
-                01 // KARYA PILIHAN
-              </p>
               <MaskedHeading
                 as="h2"
                 id="selected-work-heading"
                 lines={['Karya pilihan']}
                 accentDot
-                className="mt-3 text-[clamp(2.25rem,5vw,4.1rem)] font-bold leading-[0.95] tracking-[-0.03em] text-[#FAFAFA]"
+                className="text-[clamp(2.25rem,5vw,4.1rem)] font-bold leading-[0.95] tracking-[-0.03em] text-[#FAFAFA]"
               />
             </div>
 
-            <p className="max-w-[34ch] text-sm leading-relaxed text-[#A1A1AA] sm:text-right sm:text-base">
-              Rapi di arsitektur. Cepat di browser.
+            <p className="max-w-[38ch] text-sm leading-relaxed text-[#A1A1AA] sm:text-right sm:text-base">
+              Lima aplikasi web yang berjalan langsung di browser, dari kasir suara warung sampai
+              kamera WebRTC
             </p>
           </div>
 
@@ -840,11 +838,9 @@ function ProjectGridCard({
       <div ref={metaRef} className="mt-5 flex flex-col justify-between gap-4 will-change-transform">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 font-mono-meta text-[10px] tracking-widest text-[#71717A] uppercase">
-              <span className="text-[#64DFDF]">{project.number}</span>
-              <span>/</span>
-              <span className="truncate">{project.category}</span>
-            </div>
+            <p className="truncate font-mono-meta text-[11px] text-[#71717A]">
+              {project.category}
+            </p>
             <h3 className="font-display mt-1.5 text-xl font-bold leading-[1.02] tracking-[-0.03em] text-[#FAFAFA] sm:text-2xl">
               {project.title}
             </h3>

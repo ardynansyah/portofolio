@@ -23,7 +23,7 @@ export function Navbar() {
         <a
           href="#beranda"
           className="font-display text-xl font-bold tracking-[-0.03em] text-[#FAFAFA] transition-opacity hover:opacity-85"
-          aria-label="Kembali ke atas — ardynansyah."
+          aria-label="Kembali ke atas, ardynansyah."
         >
           ardynansyah<span className="text-[#64DFDF]">.</span>
         </a>

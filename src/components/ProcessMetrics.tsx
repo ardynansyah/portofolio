@@ -37,8 +37,7 @@ function AnimatedMetricCard({ metric }: { readonly metric: EngineeringMetric }) 
   }, [isInView, metric.value, prefersReducedMotion])
 
   const effectiveValue = prefersReducedMotion ? metric.value : displayValue
-  const formattedNumber =
-    metric.prefix && effectiveValue < 10 ? `${metric.prefix}${effectiveValue}` : String(effectiveValue)
+  const formattedNumber = String(effectiveValue)
 
   return (
     <div ref={ref} className="px-0 py-7 sm:px-6 sm:py-8 first:sm:pl-0 last:sm:pr-0">
@@ -71,16 +70,12 @@ export function ProcessMetrics() {
       className="relative border-b border-[#27272A]/60"
     >
       <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-        <p className="font-mono-meta text-[11px] tracking-widest text-[#64DFDF] uppercase">
-          03 // PROSES KERJA
-        </p>
-
         <MaskedHeading
           as="h2"
           id="process-heading"
-          lines={['Alur kerja terukur.', 'Siap rilis cepat']}
+          lines={['Cara kerja dari kode', 'sampai rilis']}
           accentDot
-          className="mt-3 text-[clamp(2.2rem,5.2vw,4.4rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
+          className="text-[clamp(2.2rem,5.2vw,4.4rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
         />
 
         {/* Horizontal 3-Step Timeline terhubung garis progress berbasis scroll */}
@@ -103,10 +98,7 @@ export function ProcessMetrics() {
                 key={item.step}
                 className="border-t border-[#27272A]/70 pt-6 lg:border-t-0 lg:pt-0"
               >
-                <span className="font-mono-meta text-[10px] tracking-widest text-[#64DFDF] uppercase">
-                  {item.step}
-                </span>
-                <p className="font-display mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#FAFAFA] sm:text-3xl">
+                <p className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#FAFAFA] sm:text-3xl">
                   {item.timeframe}
                 </p>
                 <h3 className="mt-3 text-base font-bold text-[#FAFAFA]">{item.title}</h3>
