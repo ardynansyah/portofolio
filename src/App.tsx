@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
-import { About } from './components/About'
+import { AboutManifesto } from './components/AboutManifesto'
 import { Footer } from './components/Footer'
-import { Hero } from './components/Hero'
+import { HeroWorkShowcase } from './components/HeroWorkShowcase'
 import { Navbar } from './components/Navbar'
 import { ParticleCanvas } from './components/ParticleCanvas'
-import { SelectedWork } from './components/SelectedWork'
-import { TechStack } from './components/TechStack'
+import { ProcessMetrics } from './components/ProcessMetrics'
+import { TechStackSticky } from './components/TechStackSticky'
 import type { ProjectId } from './data/portfolio'
+import { useSmoothScroll } from './hooks/useSmoothScroll'
 
 export function App() {
+  useSmoothScroll()
+
   const [highlightedProjectId, setHighlightedProjectId] = useState<ProjectId | null>(null)
   const highlightTimerRef = useRef<number | null>(null)
 
@@ -48,12 +51,12 @@ export function App() {
       <div className="relative min-h-dvh bg-[#09090B] text-[#FAFAFA]">
         <a
           href="#konten-utama"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border focus:border-[#FF4D00] focus:bg-[#09090B] focus:px-4 focus:py-2 focus:font-mono-meta focus:text-xs focus:text-[#FAFAFA]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border focus:border-[#64DFDF] focus:bg-[#09090B] focus:px-4 focus:py-2 focus:font-mono-meta focus:text-xs focus:text-[#FAFAFA]"
         >
           Lewati ke konten utama
         </a>
 
-        {/* Background partikel HTML5 Canvas interaktif */}
+        {/* Background HTML5 Canvas: Chaos Particles -> Ordered Dot Matrix (CLARITY 000% -> 100%) */}
         <ParticleCanvas />
 
         {/* Lapisan konten utama */}
@@ -61,10 +64,13 @@ export function App() {
           <Navbar />
 
           <main id="konten-utama" className="flex-1">
-            <Hero onSelectProject={handleSelectProject} />
-            <SelectedWork highlightedProjectId={highlightedProjectId} />
-            <TechStack />
-            <About />
+            <HeroWorkShowcase
+              highlightedProjectId={highlightedProjectId}
+              onSelectProject={handleSelectProject}
+            />
+            <TechStackSticky />
+            <ProcessMetrics />
+            <AboutManifesto />
           </main>
 
           <Footer />

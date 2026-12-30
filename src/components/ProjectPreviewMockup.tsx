@@ -49,7 +49,7 @@ function NotaraMockup({ compact }: MockupProps) {
     <div className="editorial-blueprint-grid flex h-full w-full flex-col justify-between bg-[#0C0C0F] p-4 sm:p-5">
       <div className="flex items-center justify-between border-b border-[#27272A]/80 pb-2.5">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#FF4D00]" />
+          <span className="h-2 w-2 rounded-full bg-[#64DFDF]" />
           <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[#FAFAFA] uppercase">
             NOTARA POS
           </span>
@@ -67,7 +67,7 @@ function NotaraMockup({ compact }: MockupProps) {
               <span
                 key={idx}
                 style={{ height: `${barHeight}%` }}
-                className={`w-[2px] ${idx === 2 || idx === 8 ? 'bg-[#FF4D00]' : 'bg-[#FAFAFA]/70'}`}
+                className={`w-[2px] ${idx === 2 || idx === 8 ? 'bg-[#64DFDF]' : 'bg-[#FAFAFA]/70'}`}
               />
             ))}
           </div>
@@ -166,7 +166,7 @@ function DompetRecapMockup({ compact }: MockupProps) {
             <div key={bar.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               <div
                 style={{ height: `${bar.height}%` }}
-                className={`w-full ${bar.highlight ? 'bg-[#FF4D00]' : 'bg-[#FAFAFA]/75'}`}
+                className={`w-full ${bar.highlight ? 'bg-[#64DFDF]' : 'bg-[#FAFAFA]/75'}`}
               />
               <span className="font-mono-meta text-[8px] text-[#71717A]">{bar.label}</span>
             </div>
@@ -207,7 +207,7 @@ function RepulseMockup({ compact }: MockupProps) {
               <span className="tabular-nums text-[#FAFAFA]">
                 {set.load} × {set.reps}
               </span>
-              <span className={set.done ? 'text-[#FAFAFA]' : 'text-[#FF4D00]'}>
+              <span className={set.done ? 'text-[#FAFAFA]' : 'text-[#64DFDF]'}>
                 {set.done ? 'SELESAI' : 'AKTIF'}
               </span>
             </div>
@@ -231,7 +231,7 @@ function RepulseMockup({ compact }: MockupProps) {
           </div>
         </div>
         <div className="mt-2 h-[2px] w-full bg-[#27272A]">
-          <div className="h-full w-2/3 bg-[#FF4D00]" />
+          <div className="h-full w-2/3 bg-[#64DFDF]" />
         </div>
       </div>
     </div>
@@ -251,7 +251,7 @@ function UdTresnojoyoMockup({ compact }: MockupProps) {
       </div>
 
       <div className="my-2.5 border border-[#27272A]/80 bg-[#121215] p-3">
-        <span className="font-mono-meta text-[9px] tracking-[0.14em] text-[#FF4D00] uppercase">
+        <span className="font-mono-meta text-[9px] tracking-[0.14em] text-[#64DFDF] uppercase">
           GROSIR &amp; ECERAN SEMANGKA
         </span>
         <p className="font-display mt-1 text-base font-bold tracking-tight text-[#FAFAFA] sm:text-lg">
@@ -287,7 +287,7 @@ function GoPhotoboothMockup({ compact }: MockupProps) {
     <div className="editorial-blueprint-grid flex h-full w-full flex-col justify-between bg-[#0C0C0F] p-4 sm:p-5">
       <div className="flex items-center justify-between border-b border-[#27272A]/80 pb-2.5">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#FF4D00]" />
+          <span className="h-2 w-2 rounded-full bg-[#64DFDF]" />
           <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[#FAFAFA] uppercase">
             GOPHOTOBOOTH // WEBRTC
           </span>

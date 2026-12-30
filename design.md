@@ -1,117 +1,72 @@
 # Design System & Architecture — Portofolio Muhammad Ardy Nansyah
 
-Dokumen ini menjadi panduan utama arsitektur, token visual, aturan tipografi, adegan 3D interaktif, dan standar engineering untuk aplikasi web portofolio personal **Muhammad Ardy Nansyah (`ardynansyah.`)**.
+Dokumen ini menjadi panduan utama arsitektur, token warna, tipografi, koreografi motion berbasis scroll, dan standar engineering untuk aplikasi web portofolio personal **Muhammad Ardy Nansyah (`ardynansyah.`)**.
 
 ---
 
 ## 1. Arah Visual & Posisi Profil
 
-- **Gaya Desain:** Swiss Editorial Dark Mode — tajam, terstruktur berbasis grid 12 kolom dengan garis tipis (*hairline borders*), minimalis, kontras tinggi, dan berorientasi pada kualitas *engineering*.
-- **Posisi Profil:** Murni **Frontend Web Developer** (Jakarta, Indonesia). Fokus pada arsitektur antarmuka modern dengan React, TypeScript, performa web, dan kualitas implementasi kode.
-- **Batasan Ketat (Dilarang):**
-  - Tidak menggunakan gradasi warna ungu atau aksen neon/cyberpunk.
-  - Tidak menggunakan efek *neon glow*, *drop shadow* berpendar, atau *glassmorphism* berlebihan.
-  - Tidak menggunakan *blob* dekoratif generik bergaya template SaaS.
-  - Tidak memposisikan profil sebagai UI/UX Designer dan tidak mencantumkan tools desain grafis/UI pada daftar keahlian maupun teks profil.
+- **Gaya Desain:** Swiss Editorial Dark Mode dengan koreografi motion interaktif (*scroll-scrubbed shared-element flight*, *chaos-to-grid dot lattice*, *sticky stacking cards*, *kinetic marquee*, dan *scroll-lit typography*).
+- **Posisi Profil:** Murni **Frontend Web Developer** (Jakarta, Indonesia). Fokus pada arsitektur antarmuka modern dengan React, TypeScript, Browser API native, dan performa tinggi.
+- **Batasan Ketat:**
+  - Tidak menggunakan gradasi warna ungu, efek neon glow berlebihan, glassmorphism berlebihan, maupun blob dekoratif generik.
+  - Tidak memposisikan profil sebagai UI/UX Designer dan tidak mencantumkan tools desain UI/grafis.
 
 ---
 
 ## 2. Token Warna (*Color Tokens*)
 
-Seluruh antarmuka dibangun di atas spektrum monokrom gelap berpresisi tinggi dengan satu aksen fungsional.
-
 | Token | Nilai Hex / RGBA | Peran |
 | :--- | :--- | :--- |
 | `--bg-primary` | `#09090B` | Latar belakang utama kanvas halaman (Zinc 950 / Obsidian) |
-| `--bg-surface` | `#121215` | Permukaan kartu, panel preview proyek, kartu 3D, dan kontainer sekunder |
+| `--bg-surface` | `#121215` | Permukaan kartu, panel preview proyek, kartu sticky, dan terminal diagram |
 | `--bg-surface-elevated` | `#18181C` | Permukaan interaktif saat *hover* |
 | `--border-subtle` | `rgba(39, 39, 42, 0.6)` (`#27272A` 60%) | Garis grid editorial, pemisah section, border kartu |
 | `--border-active` | `#3F3F46` | Penegasan border saat elemen fokus atau *hover* |
 | `--text-primary` | `#FAFAFA` | Headline, teks utama, tombol CTA utama |
 | `--text-secondary` | `#A1A1AA` | Deskripsi proyek, paragraf bio, teks pendukung |
-| `--text-muted` | `#71717A` | Metadata sekunder, penanda struktur non-utama |
-| `--accent` | `#FF4D00` | International Orange — digunakan secara hemat untuk indikator status aktif (`● TERSEDIA`), titik penekanan akhir headline, titik pusat orbit 3D, dan border aksen *hover* |
-
-**Aturan Rasio Aksen:** `#FF4D00` tidak pernah dipakai sebagai latar besar atau blok penuh. Fungsinya sebatas penanda presisi (*precision indicator*).
+| `--text-muted` | `#71717A` | Metadata sekunder & indeks |
+| `--accent` | `#64DFDF` | Crisp Cyan-Teal — aksen presisi untuk titik headline, scroll progress bar, marquee solid, pulsa SVG, garis timeline, kata kunci manifesto, dan border *hover* |
 
 ---
 
 ## 3. Aturan Tipografi
 
-Tiga keluarga font dimuat di `index.html` — **Clash Display** & **Satoshi** melalui Fontshare CDN, serta **JetBrains Mono** melalui Google Fonts:
-
 | Peran | Font Family | Weight | Sumber | Karakteristik & Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
-| **Display / Headline** | `Clash Display` | `600`, `700` | Fontshare CDN | Wordmark, headline Hero (`tracking-[-0.03em]`, `leading-[0.95]`), judul section, judul proyek, dan CTA besar Footer. |
-| **Body / UI** | `Satoshi` | `400`, `500`, `700` | Fontshare CDN | Navigasi, bio, deskripsi proyek, daftar keahlian teknis, tombol, dan teks UI (`14px–18px`, `line-height: 1.55–1.65`). |
-| **Monospace / Metadata** | `JetBrains Mono` | `400`, `500` | Google Fonts | Kicker, badge status (`● TERSEDIA`), angka indeks (`01`–`05`), badge teknologi, label HUD 3D (`uppercase`, `tracking-widest`), dan jam lokal Jakarta. |
+| **Display / Headline** | `Clash Display` | `600`, `700` | Fontshare CDN | Wordmark, headline Hero (`Muhammad Ardy Nansyah.`), marquee raksasa, judul section, judul kartu sticky, dan angka metrik (`tracking-[-0.03em]`, `leading-[0.94–0.95]`). |
+| **Body / UI** | `Satoshi` | `400`, `500`, `700` | Fontshare CDN | Navigasi, bio, deskripsi proyek, manifesto, tombol, dan teks UI (`14px–18px`). |
+| **Monospace / Metadata** | `JetBrains Mono` | `400`, `500` | Google Fonts | Nomor urut (`01`–`05`), badge teknologi, indikator vertikal `CLARITY`, label step timeline, log terminal diagram, dan jam lokal Jakarta (`uppercase`, `tracking-widest`). |
 
 ---
 
-## 4. Sistem Grid & Arsitektur Layout
+## 4. Arsitektur Koreografi Motion & Komponen
 
-- **Kontainer Editorial:** `max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12` untuk menjaga keselarasan tepi kiri dan kanan yang identik di seluruh section.
-- **Pemisah Struktural:** Setiap section dipisahkan secara tegas oleh garis tipis `1px` (`border-[#27272A]/60`).
-- **Struktur Section & Anchor Navigasi:**
-  1. **`Navbar` (`src/components/Navbar.tsx`)** — Sticky header minimalis (`bg-[#09090B]/90`, `border-b border-[#27272A]/60`). Kiri: wordmark `ardynansyah.` huruf kecil bold tanpa ikon. Tengah: navigasi `Karya` (`#karya`), `Tech Stack` (`#tech-stack`), `Tentang` (`#tentang`), `Kontak` (`#kontak`). Kanan: badge monospace `● TERSEDIA` + tombol CTA pill putih solid `Hubungi →`. Dilengkapi menu drawer responsif di mobile.
-  2. **`Hero` (`src/components/Hero.tsx`)** — Grid asimetris 12 kolom (`lg:grid-cols-12`), bertumpuk rapi di layar kecil.
-     - **Kolom Kiri (`lg:col-span-7`):** Kicker monospace, headline `Clash Display` `"Antarmuka cepat, rapi, dan fungsional."` dengan titik akhir `#FF4D00`, bio 2 baris tentang Muhammad Ardy Nansyah, dua tombol aksi (`Lihat Karya →` dan `GitHub`), serta strip metadata ringkas.
-     - **Kolom Kanan (`lg:col-span-5`):** `HandOrbit3D` — visualisasi orbit 3D interaktif melayang di atas tangan menengadah.
-  3. **`SelectedWork` (`src/components/SelectedWork.tsx`, `#karya`)** — Daftar 5 proyek pilihan bergaya editorial berbasis grid garis tipis:
-     - `01` **Notara** — Kasir & asisten toko berbasis suara untuk operasional UMKM/warung.
-     - `02` **Dompet Recap** — PWA pelacak pengeluaran pribadi dengan filter kategori dan kartu ringkasan siap dibagikan.
-     - `03` **Repulse** — Pencatat latihan gym dengan floating rest timer Web Audio API dan alarm kustom via IndexedDB.
-     - `04` **UD Tresnojoyo** — Website komersial di Cloudflare Pages (`ud-tresnojoyo.com`) untuk supplier grosir dan eceran semangka.
-     - `05` **GoPhotobooth** — Aplikasi photobooth web client-side dengan WebRTC, rendering strip HTML5 Canvas, dan filter kustom.
-     - Setiap proyek dilengkapi preview mockup dark/monokrom melalui `ProjectPreviewMockup.tsx` dan properti opsional `screenshotUrl` di `src/data/portfolio.ts` agar mudah diganti tangkapan layar asli.
-  4. **`TechStack` (`src/components/TechStack.tsx`, `#tech-stack`)** — Grid 3 kolom bergaris tipis bergaya Swiss:
-     - **Core Frontend:** React, TypeScript, JavaScript (ES6+), HTML5 / Canvas
-     - **Styling & Animasi:** Tailwind CSS, Framer Motion, Layout Responsif & Editorial
-     - **Tooling & Deployment:** Vite, Git & GitHub, Vercel, Cloudflare Pages
-  5. **`About` (`src/components/About.tsx`, `#tentang`)** — Ringkasan pendekatan *frontend engineering*, standar performa, arsitektur komponen, dan domisili operasional Jakarta, ID.
-  6. **`Footer` (`src/components/Footer.tsx`, `#kontak`)** — Headline kolaborasi `"Mari bangun sesuatu yang tajam."`, tombol **Salin Email** sekali klik untuk `mardynansyah@gmail.com` dengan notifikasi instan `"Tersalin!"`, tautan GitHub, Instagram, dan Email, serta bottom bar berisi hak cipta `© 2026 Muhammad Ardy Nansyah` dan jam lokal Jakarta (WIB) real-time.
-
----
-
-## 5. Spesifikasi 3D Orbit Interaktif (`src/components/HandOrbit3D.tsx`)
-
-Dibangun menggunakan `three`, `@react-three/fiber`, dan `@react-three/drei`:
-
-- **Komposisi & Layering:**
-  - Lapisan dasar (`z-10`): Gambar tangan menengadah berformat PNG transparan dari `/hand.png` (`public/hand.png`) di sisi kanan-bawah kontainer, disesuaikan dengan *brightness/contrast tuning* dark mode (`brightness-[0.86] contrast-[1.12] saturate-[0.88]`).
-  - *Fallback:* Jika `public/hand.png` belum tersedia, komponen menampilkan siluet SVG tangan menengadah bergaya dark blueprint agar komposisi tetap utuh tanpa merusak layout.
-  - Lapisan vignette (`z-15`): *Gradient mask* gelap halus dari sisi bawah dan kanan menuju `#09090B` agar pergelangan tangan menyatu mulus dengan latar belakang.
-  - Lapisan 3D (`z-20`): `<Canvas gl={{ alpha: true, antialias: true }}>` transparan dengan kamera perspektif miring (`position: [0, 2.25, 7.6]`, `fov: 37`) melayang tepat di atas telapak tangan, dilindungi `WebGLErrorBoundary` agar aman jika konteks WebGL tidak tersedia.
-- **Lintasan & Objek Orbit:**
-  - **2 Cincin Elips Minimalis:** Dua `THREE.LineLoop` tipis warna `#FAFAFA` (`opacity: 0.17` pada orbit dalam, `0.13` pada orbit luar) dengan sudut kemiringan berbeda.
-  - **Orbit Utama (4 Kartu Mini Proyek):** **Notara**, **Dompet Recap**, **Repulse**, dan **UD Tresnojoyo** dirender menggunakan `<Html transform sprite center>` bertema dark Swiss (`#121215`, border `#27272A`, teks tajam) dengan *depth scaling* dan *opacity* alami sesuai kedalaman sumbu Z.
-  - **Orbit Luar (5 Node Tech Stack):** **React**, **TypeScript**, **Tailwind**, **Vite**, dan **Framer** berputar berlawanan arah secara perlahan dengan *floating bobbing* sinusoidal lembut.
-- **Interaksi & Fisika:**
-  - **Auto-Orbit:** Seluruh kartu dan badge berputar kontinu secara halus secara default.
-  - **Hover:** Kecepatan orbit melambat drastis secara mulus (*smooth lerp*), kartu/badge yang di-hover sedikit membesar dan mendapat border aksen `#FF4D00`. Klik kartu proyek langsung menggulir mulus ke baris proyek terkait di `#karya`.
-  - **Drag Horizontal:** Pengguna dapat menyeret (*drag*) secara horizontal untuk memutar orbit manual; saat dilepas, kecepatan sudut mengalami *inertia/damping* mulus sebelum kembali ke kecepatan *auto-orbit*.
-- **HUD Metadata Monospace (`z-30`):**
-  - Kiri atas: `PROJECTS & TECH STACK`
-  - Kiri bawah: `MOTION // INTERACTIVE 3D` (`MOTION // REDUCED` saat reduced motion aktif)
-  - Kanan bawah: `DRAG OR HOVER TO SPIN`
-- **Responsivitas & Aksesibilitas:**
-  - `ResizeObserver` menyesuaikan skala rig 3D (`rigScale` dari `0.56` di layar sempit hingga `0.96` di desktop) agar tidak terpotong di layar mobile.
-  - Menghormati `prefers-reduced-motion: reduce` dengan menghentikan *auto-orbit* dan *bobbing* otomatis.
+1. **Smooth Inertia Scroll (`src/hooks/useSmoothScroll.ts`)**
+   - Menggunakan `Lenis` (`duration: 1.12`, *smooth wheel*) agar seluruh animasi *scroll-scrubbed* terasa halus di 60–120fps. Otomatis nonaktif saat `prefers-reduced-motion: reduce`.
+2. **Navbar + Top Scroll Progress Bar (`src/components/Navbar.tsx`)**
+   - Sticky header minimalis: kiri `ardynansyah.` (`#64DFDF` dot), tengah navigasi (`Karya`, `Tech Stack`, `Proses`, `Tentang`, `Kontak`), kanan CTA pill solid `Hubungi →`.
+   - Garis progress `2px` warna `#64DFDF` di tepi bawah navbar menggunakan `useScroll()` + `useSpring()`.
+3. **Chaos → Ordered Dot Matrix Canvas (`src/components/ParticleCanvas.tsx`)**
+   - HTML5 `<canvas>` 2D full-screen (`z-0`, `pointer-events-none`, *Retina DPR scaling*) dengan dua koordinat per partikel: posisi acak (*chaos starfield*) dan koordinat kisi teratur (*ordered dot lattice*).
+   - Saat user scroll dari Hero ke `Karya Pilihan`, partikel berinterpolasi (`lerp`) membentuk grid teratur sekaligus menggerakkan indikator vertikal `CLARITY 000% → 100%` di tepi kanan desktop (`xl+`). Tetap mendukung *mouse repulsion* radius `130px` dan garis konstelasi tipis.
+4. **Hero Hand Orbit → Flying Cards + Marquee + Selected Work (`src/components/HeroWorkShowcase.tsx`, `src/components/KineticMarquee.tsx`)**
+   - **Hero Kiri:** `MaskedHeading` menampilkan **`Muhammad Ardy Nansyah.`** dengan titik `#64DFDF`, bio 2 baris sebagai Frontend Web Developer, dan dua tombol pill (`Lihat Karya →`, `GitHub ↗`).
+   - **Hero Kanan (Tangan + Orbit Elips 3D) → Selected Work Grid (`#karya`):** Aset tangan transparan `/hand.png` masuk dari kanan bawah tanpa bingkai dengan gradasi fade di ujung pergelangan. Di atas cekungan telapak tangan, 5 kartu proyek (`Notara`, `Dompet Recap`, `Repulse`, `UD Tresnojoyo`, `GoPhotobooth`) dan 5 badge tech stack (`React`, `TypeScript`, `Tailwind`, `Vite`, `Framer`) terus **mengorbit dalam perspektif elips 3D** lengkap dengan *depth scaling*, *hover slowdown* `#64DFDF`, dan *drag horizontal* berinersia. Pada desktop (`>= 1024px`), begitu user scroll turun, 5 kartu proyek terlepas langsung dari posisi orbitnya secara *staggered*, membesar ke skala penuh, terbang melintasi `KineticMarquee`, lalu mendarat presisi ke slot masing-masing di grid `#karya` (3 kolom stagger + 2 kolom) dengan *handoff* mulus tanpa jeda.
+   - **Kinetic Marquee:** Pita teks raksasa bergantian solid `#64DFDF` dan *outlined stroke* yang responsif terhadap kecepatan & arah scroll (`useVelocity`).
+5. **Sticky Stacking Tech Stack + Animated SVG Schematics (`src/components/TechStackSticky.tsx`, `#tech-stack`)**
+   - 4 kartu full-width (`Core Frontend`, `Styling & Motion`, `Browser APIs`, `Tooling & Deploy`) memakai `position: sticky` dengan offset bertingkat. Kartu di belakang mengecil (`scale`) dan meredup halus saat kartu berikutnya naik menumpuk.
+   - Masing-masing kartu memuat diagram SVG teknis teranimasi (jalur pulsa sinyal komponen, kurva easing + token, runtime Web Audio/WebRTC/PWA, serta pipeline + terminal build).
+6. **Scroll-Linked Step Timeline & Count-Up KPI (`src/components/ProcessMetrics.tsx`, `#proses`)**
+   - Garis horizontal 3 langkah (`STEP 01 Arsitektur` → `STEP 02 Implementasi` → `STEP 03 Produksi`) terisi mengikuti scroll progress (`scaleX`), diikuti 4 angka metrik engineering (`05+`, `100%`, `60fps`, `04+`) yang menghitung naik saat masuk viewport.
+7. **Scroll-Scrubbed Word-by-Word Manifesto (`src/components/AboutManifesto.tsx`, `#tentang`)**
+   - Paragraf manifesto engineering menyala kata demi kata (`opacity: 0.18 → 1`) persis mengikuti scroll progress dengan kata kunci beraksen `#64DFDF`, diikuti 3 kartu prinsip engineering.
+8. **Massive Masked-Reveal Footer (`src/components/Footer.tsx`, `#kontak`)**
+   - Headline `"Mari bangun sesuatu yang tajam."`, tombol **Salin Email** sekali klik (`mardynansyah@gmail.com` → `"Tersalin!"`), grid tautan GitHub/Instagram/Email, serta hak cipta `© 2026 Muhammad Ardy Nansyah` dan jam lokal Jakarta (WIB) real-time.
 
 ---
 
-## 6. Spesifikasi Background Partikel (`src/components/ParticleCanvas.tsx`)
+## 5. Standar Kode & Aksesibilitas
 
-- **Implementasi:** HTML5 `<canvas>` 2D API murni tanpa library eksternal (`fixed inset-0 z-0 pointer-events-none`).
-- **Event & Retina:** Mendengarkan `mousemove`, `mouseleave`, dan `resize` di `window` dengan scaling `window.devicePixelRatio` (maks `2x`).
-- **Partikel:** `75` titik di desktop (`>= 768px`), `35` titik di mobile (`< 768px`), ukuran `1px–2px`, warna `#FAFAFA` (`opacity: 0.15–0.45`), drift pelan saat idle.
-- **Interaksi Mouse:** Radius `130px` mendorong partikel secara halus (*repulsion* + *damping* `0.92`) dan menarik garis tipis `rgba(250, 250, 250, 0.08)` antar partikel di sekitar kursor.
-- **Reduced Motion & Cleanup:** Menggambar frame statis bila `prefers-reduced-motion: reduce` aktif, serta membersihkan `requestAnimationFrame` dan seluruh event listener saat *unmount*.
-
----
-
-## 7. Standar Animasi & Produksi
-
-- **Kurva Gerak Global (Framer Motion):** `cubic-bezier(0.22, 1, 0.36, 1)` dibungkus `<MotionConfig reducedMotion="user">` pada `src/App.tsx`.
-- **TypeScript Ketat:** `strict: true`, zero `any`, tipe eksplisit untuk seluruh data, props komponen, state fisika drag, dan struktur scene Three.js.
-- **Aksesibilitas:** Skip-to-content link, fokus keyboard jelas (`focus-visible:outline-[#FF4D00]`), hierarki heading teratur (`h1` → `h2` → `h3`), serta ukuran sentuh ramah mobile (`min-h-[44px]`).
+- **Strict TypeScript:** `strict: true`, zero `any`, tipe eksplisit untuk seluruh konfigurasi geometri, scroll progress, partikel, dan data proyek.
+- **Reduced Motion:** Root `App` dibungkus `<MotionConfig reducedMotion="user">`; `Lenis`, *flying cards*, *marquee*, *particle morph*, *count-up*, dan *word-by-word highlight* seluruhnya menghormati `prefers-reduced-motion: reduce`.

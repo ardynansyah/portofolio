@@ -12,7 +12,7 @@
   --color-ink: #FAFAFA;
   --color-ink-secondary: #A1A1AA;
   --color-ink-muted: #71717A;
-  --color-accent: #FF4D00;
+  --color-accent: #64DFDF;
 }
 
 @layer base {
@@ -23,7 +23,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 76px;
     background-color: #09090B;
     color: #FAFAFA;
@@ -31,12 +30,6 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
   }
 
   body {
@@ -48,12 +41,12 @@
   }
 
   ::selection {
-    background-color: #FF4D00;
+    background-color: #64DFDF;
     color: #09090B;
   }
 
   :focus-visible {
-    outline: 2px solid #FF4D00;
+    outline: 2px solid #64DFDF;
     outline-offset: 2px;
   }
 }
@@ -66,10 +59,22 @@
   font-family: var(--font-mono);
 }
 
-/* Subtle Swiss editorial drafting grid used exclusively inside project mockup frames */
+/* Hollow outline display typography used in kinetic marquee */
+.marquee-stroke {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(250, 250, 250, 0.34);
+}
+
+/* Subtle Swiss editorial drafting grid inside project mockups and technical diagrams */
 .editorial-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(39, 39, 42, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(39, 39, 42, 0.35) 1px, transparent 1px);
+    linear-gradient(to right, rgba(39, 39, 42, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(39, 39, 42, 0.34) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Subtle corner dot-grid texture for Swiss editorial cards */
+.card-dot-matrix {
+  background-image: radial-gradient(rgba(250, 250, 250, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
 }

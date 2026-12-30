@@ -1,9 +1,16 @@
 import { useState } from 'react'
+import { motion, useScroll, useSpring } from 'framer-motion'
 import { ArrowRight, Menu, X } from 'lucide-react'
-import { NAV_ITEMS, PROFILE } from '../data/portfolio'
+import { NAV_ITEMS } from '../data/portfolio'
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  })
 
   const handleMobileLinkClick = () => {
     setMobileMenuOpen(false)
@@ -18,7 +25,7 @@ export function Navbar() {
           className="font-display text-xl font-bold tracking-[-0.03em] text-[#FAFAFA] transition-opacity hover:opacity-85"
           aria-label="Kembali ke atas — ardynansyah."
         >
-          ardynansyah<span className="text-[#FF4D00]">.</span>
+          ardynansyah<span className="text-[#64DFDF]">.</span>
         </a>
 
         {/* Tengah: Link navigasi desktop */}
@@ -34,19 +41,11 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Kanan: Badge status ketersediaan monospace + CTA putih solid pill */}
-        <div className="hidden items-center gap-4 md:flex">
-          <div
-            className="inline-flex items-center gap-2 border border-[#27272A]/80 bg-[#121215] px-3 py-1.5 font-mono-meta text-[11px] tracking-widest text-[#FAFAFA] uppercase"
-            aria-label="Status ketersediaan kerja: Tersedia"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D00]" aria-hidden="true" />
-            <span>{PROFILE.availabilityLabel}</span>
-          </div>
-
+        {/* Kanan: CTA putih solid pill */}
+        <div className="hidden items-center md:flex">
           <a
             href="#kontak"
-            className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FAFAFA] px-4 py-1.5 text-sm font-bold text-[#09090B] transition-all duration-150 hover:bg-[#E4E4E7] active:scale-[0.98]"
+            className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FAFAFA] px-4 py-1.5 text-sm font-bold text-[#09090B] transition-all duration-150 hover:bg-[#64DFDF] active:scale-[0.98]"
           >
             <span>Hubungi</span>
             <ArrowRight
@@ -57,18 +56,14 @@ export function Navbar() {
         </div>
 
         {/* Tombol menu mobile */}
-        <div className="flex items-center gap-3 md:hidden">
-          <span className="inline-flex items-center gap-1.5 font-mono-meta text-[10px] tracking-widest text-[#A1A1AA] uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D00]" aria-hidden="true" />
-            {PROFILE.availabilityLabel}
-          </span>
+        <div className="flex items-center md:hidden">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#27272A]/80 bg-[#121215] text-[#FAFAFA] transition-colors hover:border-[#52525B]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#27272A]/80 bg-[#121215] text-[#FAFAFA] transition-colors hover:border-[#64DFDF]/70"
           >
             {mobileMenuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -79,6 +74,13 @@ export function Navbar() {
         </div>
       </div>
 
+      {/* Top Scroll Progress Bar tipis di tepi bawah navbar */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX, originX: 0 }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#64DFDF] will-change-transform"
+      />
+
       {/* Menu drawer mobile */}
       {mobileMenuOpen && (
         <nav
@@ -86,7 +88,7 @@ export function Navbar() {
           aria-label="Navigasi mobile"
           className="border-t border-[#27272A]/60 bg-[#09090B] px-5 py-5 sm:px-8 md:hidden"
         >
-          <div className="flex flex-col divide-y divide-[#27272A]/60 border border-[#27272A]/60 bg-[#121215]">
+          <div className="flex flex-col divide-y divide-[#27272A]/60 overflow-hidden rounded-xl border border-[#27272A]/60 bg-[#121215]">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
@@ -103,7 +105,7 @@ export function Navbar() {
           <a
             href="#kontak"
             onClick={handleMobileLinkClick}
-            className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#FAFAFA] px-5 text-sm font-medium text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
+            className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#FAFAFA] px-5 text-sm font-bold text-[#09090B] transition-colors hover:bg-[#64DFDF]"
           >
             <span>Hubungi</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

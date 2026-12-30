@@ -5,6 +5,12 @@ export type ProjectId =
   | 'ud-tresnojoyo'
   | 'gophotobooth'
 
+export type DisciplineSchematicId =
+  | 'core-frontend'
+  | 'styling-motion'
+  | 'browser-apis'
+  | 'tooling-deploy'
+
 export interface NavItem {
   readonly label: string
   readonly href: string
@@ -15,6 +21,8 @@ export interface Project {
   readonly number: string
   readonly title: string
   readonly category: string
+  readonly metricHighlight: string
+  readonly metricLabel: string
   readonly summary: string
   readonly engineeringNote: string
   readonly stack: readonly string[]
@@ -30,14 +38,29 @@ export interface Project {
   readonly screenshotAlt: string
 }
 
-export interface TechCategory {
+export interface StickyDisciplineCard {
+  readonly id: DisciplineSchematicId
   readonly index: string
+  readonly kicker: string
   readonly title: string
   readonly description: string
-  readonly items: readonly {
-    readonly name: string
-    readonly detail: string
-  }[]
+  readonly tags: readonly string[]
+  readonly caption: string
+}
+
+export interface ProcessStep {
+  readonly step: string
+  readonly timeframe: string
+  readonly title: string
+  readonly description: string
+}
+
+export interface EngineeringMetric {
+  readonly value: number
+  readonly prefix?: string
+  readonly suffix: string
+  readonly label: string
+  readonly sublabel: string
 }
 
 export interface EngineeringPrinciple {
@@ -58,8 +81,6 @@ export const PROFILE = {
   fullName: 'Muhammad Ardy Nansyah',
   role: 'Frontend Web Developer',
   location: 'Jakarta, ID',
-  kicker: 'FRONTEND WEB DEVELOPER // JAKARTA, ID',
-  availabilityLabel: 'TERSEDIA',
   email: 'mardynansyah@gmail.com',
   githubUrl: 'https://github.com/ardynansyah',
   instagramUrl: 'https://instagram.com/_ardynns',
@@ -69,6 +90,7 @@ export const PROFILE = {
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Karya', href: '#karya' },
   { label: 'Tech Stack', href: '#tech-stack' },
+  { label: 'Proses', href: '#proses' },
   { label: 'Tentang', href: '#tentang' },
   { label: 'Kontak', href: '#kontak' },
 ]
@@ -78,7 +100,9 @@ export const PROJECTS: readonly Project[] = [
     id: 'notara',
     number: '01',
     title: 'Notara',
-    category: 'Aplikasi Web Kasir & Suara',
+    category: 'Kasir & Asisten Suara',
+    metricHighlight: 'Voice POS',
+    metricLabel: 'input transaksi UMKM',
     summary:
       'Aplikasi web kasir dan asisten toko berbasis suara untuk operasional UMKM/warung.',
     engineeringNote:
@@ -94,6 +118,8 @@ export const PROJECTS: readonly Project[] = [
     number: '02',
     title: 'Dompet Recap',
     category: 'Progressive Web App',
+    metricHighlight: 'Offline',
+    metricLabel: 'PWA & kartu ringkasan',
     summary:
       'Progressive Web App (PWA) pelacak pengeluaran pribadi dengan filter kategori dan kartu ringkasan yang siap dibagikan.',
     engineeringNote:
@@ -109,6 +135,8 @@ export const PROJECTS: readonly Project[] = [
     number: '03',
     title: 'Repulse',
     category: 'Web App Pencatat Latihan',
+    metricHighlight: 'Web Audio',
+    metricLabel: 'timer & IndexedDB alarm',
     summary:
       'Aplikasi web pencatat latihan gym dengan floating rest timer berbasis Web Audio API dan alarm kustom via IndexedDB.',
     engineeringNote:
@@ -124,6 +152,8 @@ export const PROJECTS: readonly Project[] = [
     number: '04',
     title: 'UD Tresnojoyo',
     category: 'Website Komersial',
+    metricHighlight: 'Edge CDN',
+    metricLabel: 'Cloudflare Pages & SEO',
     summary:
       'Website komersial yang di-deploy di Cloudflare Pages (ud-tresnojoyo.com) untuk supplier grosir dan eceran semangka.',
     engineeringNote:
@@ -138,7 +168,9 @@ export const PROJECTS: readonly Project[] = [
     id: 'gophotobooth',
     number: '05',
     title: 'GoPhotobooth',
-    category: 'Aplikasi Kamera Client-Side',
+    category: 'Kamera Web Client-Side',
+    metricHighlight: 'Canvas 2D',
+    metricLabel: 'WebRTC tanpa upload server',
     summary:
       'Aplikasi photobooth web client-side dengan tangkapan kamera WebRTC, rendering strip HTML5 Canvas, dan filter kustom.',
     engineeringNote:
@@ -151,45 +183,111 @@ export const PROJECTS: readonly Project[] = [
   },
 ]
 
-export const TECH_STACK_CATEGORIES: readonly TechCategory[] = [
+export const STICKY_DISCIPLINES: readonly StickyDisciplineCard[] = [
   {
+    id: 'core-frontend',
     index: '01',
+    kicker: 'FONDASI KOMPONEN & TIPE',
     title: 'Core Frontend',
     description:
-      'Fondasi aplikasi web dengan struktur tipe ketat, modularitas komponen, dan pemanfaatan API browser modern.',
-    items: [
-      { name: 'React', detail: 'Arsitektur komponen, custom hooks, dan state management bersih' },
-      { name: 'TypeScript', detail: 'Strict typing, kontrak data aman, minim runtime error' },
-      { name: 'JavaScript (ES6+)', detail: 'Async flows, Web Audio API, WebRTC, IndexedDB' },
-      { name: 'HTML5 / Canvas', detail: 'Semantik aksesibel dan rendering grafis 2D presisi' },
-    ],
+      'Membangun aplikasi React dan TypeScript dengan arsitektur komponen modular, kontrak data ketat tanpa celah, dan siklus render yang terukur.',
+    tags: ['React', 'TypeScript', 'JavaScript (ES6+)', 'HTML5 / Canvas'],
+    caption: 'strict typing · modular state · zero any',
   },
   {
+    id: 'styling-motion',
     index: '02',
-    title: 'Styling & Animasi',
+    kicker: 'GRID EDITORIAL & KOREOGRAFI',
+    title: 'Styling & Motion',
     description:
-      'Sistem antarmuka berbasis grid yang konsisten, tajam di seluruh ukuran layar, dengan transisi terukur.',
-    items: [
-      { name: 'Tailwind CSS', detail: 'Token sistem desain terstruktur dan utilitas produksi' },
-      { name: 'Framer Motion', detail: 'Transisi fisika halus dan micro-interaction responsif' },
-      {
-        name: 'Layout Responsif & Editorial',
-        detail: 'Grid proporsional, tipografi terukur, mobile hingga desktop lebar',
-      },
-    ],
+      'Sistem layout berbasis grid Swiss yang responsif di seluruh perangkat, dipadukan dengan koreografi animasi berbasis scroll dan fisika yang halus.',
+    tags: ['Tailwind CSS', 'Framer Motion', 'Layout Responsif', 'Scroll Choreography'],
+    caption: 'gpu transforms · 60-120fps · reduced-motion ready',
   },
   {
+    id: 'browser-apis',
     index: '03',
-    title: 'Tooling & Deployment',
+    kicker: 'KAPABILITAS BROWSER NATIVE',
+    title: 'Browser APIs',
     description:
-      'Alur kerja pengembangan yang cepat, rilis produksi otomatis, dan distribusi edge berlatensi rendah.',
-    items: [
-      { name: 'Vite', detail: 'Build cepat, code splitting optimal, dan HMR instan' },
-      { name: 'Git & GitHub', detail: 'Kontrol versi terstruktur, review rapi, manajemen rilis' },
-      { name: 'Vercel', detail: 'Preview deployment otomatis dan distribusi aplikasi React' },
-      { name: 'Cloudflare Pages', detail: 'Hosting edge cepat dengan konfigurasi domain kustom' },
-    ],
+      'Memaksimalkan fitur native browser—dari tangkapan kamera WebRTC, grafis HTML5 Canvas, sintesis Web Audio API, hingga penyimpanan lokal IndexedDB dan PWA.',
+    tags: ['PWA / Offline', 'WebRTC', 'Web Audio API', 'IndexedDB'],
+    caption: 'client-side processing · zero unnecessary bloat',
   },
+  {
+    id: 'tooling-deploy',
+    index: '04',
+    kicker: 'BUILD CEPAT & RILIS EDGE',
+    title: 'Tooling & Deploy',
+    description:
+      'Pipeline pengembangan modern dengan build Vite super cepat, linting ketat, alur Git terstruktur, dan distribusi otomatis di jaringan edge global.',
+    tags: ['Vite', 'Git & GitHub', 'Vercel', 'Cloudflare Pages'],
+    caption: 'vite build · strict tsc · edge cdn',
+  },
+]
+
+export const PROCESS_STEPS: readonly ProcessStep[] = [
+  {
+    step: 'STEP 01',
+    timeframe: 'Arsitektur',
+    title: 'Struktur & Kontrak Tipe',
+    description:
+      'Memecah kebutuhan fitur menjadi hirarki komponen bersih, definisi TypeScript ketat, dan alur state yang mudah diprediksi sebelum menulis UI.',
+  },
+  {
+    step: 'STEP 02',
+    timeframe: 'Implementasi',
+    title: 'UI Presisi & Motion Halus',
+    description:
+      'Menerjemahkan layout grid responsif dengan Tailwind CSS, interaksi Framer Motion berbasis GPU, serta pemanfaatan Browser API yang tepat guna.',
+  },
+  {
+    step: 'STEP 03',
+    timeframe: 'Produksi',
+    title: 'Audit Performa & Deploy',
+    description:
+      'Memastikan build bersih tanpa error, responsif dari 320px hingga desktop lebar, lalu merilis otomatis ke Vercel atau Cloudflare Pages.',
+  },
+]
+
+export const ENGINEERING_METRICS: readonly EngineeringMetric[] = [
+  {
+    value: 5,
+    prefix: '0',
+    suffix: '+',
+    label: 'proyek web produksi',
+    sublabel: 'dari kasir suara hingga photobooth',
+  },
+  {
+    value: 100,
+    suffix: '%',
+    label: 'TypeScript strict',
+    sublabel: 'kontrak tipe aman tanpa any',
+  },
+  {
+    value: 60,
+    suffix: 'fps',
+    label: 'target kelancaran gerak',
+    sublabel: 'GPU transform & canvas 2D',
+  },
+  {
+    value: 4,
+    prefix: '0',
+    suffix: '+',
+    label: 'Browser API native',
+    sublabel: 'Canvas, WebRTC, Web Audio, PWA',
+  },
+]
+
+export const MANIFESTO_TEXT =
+  'Antarmuka yang baik bukan sekadar rapi di permukaan—melainkan cepat dimuat, terstruktur kuat dengan TypeScript, halus saat digulir, dan andal dipakai untuk kebutuhan operasional nyata setiap hari.'
+
+export const MANIFESTO_ACCENT_WORDS: readonly string[] = [
+  'cepat',
+  'TypeScript,',
+  'halus',
+  'operasional',
+  'nyata',
 ]
 
 export const ENGINEERING_PRINCIPLES: readonly EngineeringPrinciple[] = [
