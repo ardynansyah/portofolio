@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { ArrowUpRight, Check, Copy } from 'lucide-react'
-import { PROFILE, SOCIAL_LINKS } from '../data/portfolio'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react'
+import { NAV_ITEMS, PROFILE, SOCIAL_LINKS } from '../data/portfolio'
 import { MaskedHeading } from './MaskedHeading'
 
 function formatJakartaTime(date: Date): string {
@@ -14,8 +15,17 @@ function formatJakartaTime(date: Date): string {
 }
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement | null>(null)
   const [copied, setCopied] = useState(false)
   const [jakartaTime, setJakartaTime] = useState<string>(() => formatJakartaTime(new Date()))
+  const prefersReducedMotion = Boolean(useReducedMotion())
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  })
+  const wordmarkY = useTransform(scrollYProgress, [0.15, 0.72], ['18%', '0%'])
+  const wordmarkOpacity = useTransform(scrollYProgress, [0.12, 0.68], [0.45, 1])
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -59,38 +69,43 @@ export function Footer() {
     }
   }
 
+  const handleScrollTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    })
+  }
+
+  const footerNavItems = NAV_ITEMS.filter((item) => item.href !== '#kontak')
+  const externalSocialLinks = SOCIAL_LINKS.filter((link) => link.external)
+
   return (
-    <footer id="kontak" className="relative bg-[#09090B]/88">
-      <div className="mx-auto max-w-[1360px] px-5 pt-24 pb-10 sm:px-8 sm:pt-28 lg:px-12 lg:pt-32">
-        {/* Bagian utama ajakan kolaborasi */}
-        <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+    <footer ref={footerRef} id="kontak" className="relative bg-[#09090B]/90">
+      <div className="mx-auto max-w-[1360px] px-5 pt-24 pb-8 sm:px-8 sm:pt-28 lg:px-12 lg:pt-32">
+        {/* Bagian atas: Ajakan kolaborasi + Aksi langsung di kiri, Indeks navigasi & sosial di kanan */}
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Kolom Kiri */}
+          <div className="lg:col-span-7">
             <MaskedHeading
               as="h2"
               lines={['Butuh Frontend', 'Web Developer?']}
-              className="text-[clamp(2.3rem,5.8vw,5.1rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
+              className="text-[clamp(2.3rem,5.6vw,4.9rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
             />
-            <p className="mt-6 max-w-[52ch] text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
+
+            <p className="mt-6 max-w-[46ch] text-sm leading-[1.65] text-[#A1A1AA] sm:text-base">
               Tersedia untuk posisi Frontend Web Developer maupun pengerjaan aplikasi web berbasis
               React, TypeScript, dan Tailwind CSS dari Jakarta.
             </p>
-          </div>
 
-          {/* Tombol Salin Email sekali klik */}
-          <div className="lg:col-span-4 lg:flex lg:flex-col lg:items-end">
-            <div className="w-full rounded-xl border border-[#27272A]/80 bg-[#121215] p-5 lg:max-w-[360px]">
-              <span className="block font-mono-meta text-[11px] text-[#71717A]">Email langsung</span>
-              <p className="mt-1.5 break-all font-mono-meta text-sm text-[#FAFAFA]">
-                {PROFILE.email}
-              </p>
-
+            {/* Aksi kontak langsung tanpa kotak pembungkus */}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={() => void handleCopyEmail()}
                 aria-label="Salin alamat email mardynansyah@gmail.com"
-                className={`mt-4 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-all duration-150 active:scale-[0.98] ${
+                className={`inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-sm font-bold transition-all duration-150 active:scale-[0.98] ${
                   copied
-                    ? 'border border-[#64DFDF] bg-[#18181C] text-[#FAFAFA]'
+                    ? 'border border-[#64DFDF] bg-[#121215] text-[#FAFAFA]'
                     : 'bg-[#FAFAFA] text-[#09090B] hover:bg-[#64DFDF]'
                 }`}
               >
@@ -107,61 +122,119 @@ export function Footer() {
                 )}
               </button>
 
-              <span className="sr-only" role="status" aria-live="polite">
-                {copied ? 'Alamat email mardynansyah@gmail.com berhasil disalin.' : ''}
-              </span>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#27272A] bg-[#09090B]/70 px-7 text-sm font-medium text-[#FAFAFA] transition-all duration-150 hover:border-[#64DFDF]/70 hover:bg-[#121215] active:scale-[0.98]"
+              >
+                <span>Kirim Email</span>
+                <ArrowUpRight
+                  className="h-4 w-4 text-[#A1A1AA] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#64DFDF]"
+                  aria-hidden="true"
+                />
+              </a>
+            </div>
+
+            <p className="mt-4 text-xs text-[#71717A]">{PROFILE.email}</p>
+
+            <span className="sr-only" role="status" aria-live="polite">
+              {copied ? 'Alamat email mardynansyah@gmail.com berhasil disalin.' : ''}
+            </span>
+          </div>
+
+          {/* Kolom Kanan: Indeks Navigasi & Sosial */}
+          <div className="grid grid-cols-2 gap-8 border-t border-[#27272A]/60 pt-8 sm:gap-12 lg:col-span-5 lg:border-t-0 lg:pt-2 lg:pl-12">
+            <div>
+              <p className="text-xs font-medium text-[#71717A]">Navigasi</p>
+              <ul className="mt-4 space-y-2.5">
+                {footerNavItems.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="inline-flex items-center py-0.5 text-sm text-[#A1A1AA] transition-colors duration-150 hover:text-[#FAFAFA]"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium text-[#71717A]">Sosial</p>
+              <ul className="mt-4 space-y-3">
+                {externalSocialLinks.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex flex-col py-0.5 transition-colors duration-150"
+                    >
+                      <span className="inline-flex items-center gap-1 text-sm font-medium text-[#FAFAFA] transition-colors group-hover:text-[#64DFDF]">
+                        <span>{link.label}</span>
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 text-[#71717A] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#64DFDF]"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="text-xs text-[#71717A]">{link.handle}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
 
-        {/* Tautan langsung (GitHub, Instagram, Email) */}
-        <div className="mt-14 grid grid-cols-1 divide-y divide-[#27272A]/60 overflow-hidden rounded-xl border border-[#27272A]/60 bg-[#121215]/75 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {SOCIAL_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target={link.external ? '_blank' : undefined}
-              rel={link.external ? 'noopener noreferrer' : undefined}
-              className="group flex min-h-[84px] items-center justify-between px-5 py-5 transition-colors duration-150 hover:bg-[#18181C] sm:px-6"
-            >
-              <div>
-                <span className="block font-mono-meta text-[11px] text-[#71717A]">
-                  {link.label}
-                </span>
-                <span className="mt-1 block text-sm font-medium text-[#FAFAFA]">
-                  {link.handle}
-                </span>
-              </div>
-              <ArrowUpRight
-                className="h-4 w-4 shrink-0 text-[#A1A1AA] transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#64DFDF]"
-                aria-hidden="true"
-              />
-            </a>
-          ))}
+        {/* Momen Penutup: Oversized Full-Width Wordmark */}
+        <div
+          aria-hidden="true"
+          className="mt-16 overflow-hidden pt-2 select-none sm:mt-20 lg:mt-24"
+        >
+          <motion.p
+            style={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    y: wordmarkY,
+                    opacity: wordmarkOpacity,
+                  }
+            }
+            className="font-display pb-[0.14em] text-center text-[clamp(2.35rem,12.1vw,10.8rem)] font-bold leading-[0.96] tracking-[-0.045em] whitespace-nowrap text-[#FAFAFA] will-change-transform"
+          >
+            ardynansyah<span className="text-[#64DFDF]">.</span>
+          </motion.p>
         </div>
 
-        {/* Bottom bar: Wordmark, hak cipta & jam lokal Jakarta */}
-        <div className="mt-12 flex flex-col gap-3 border-t border-[#27272A]/60 pt-6 font-mono-meta text-[11px] tracking-widest text-[#A1A1AA] uppercase sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-display text-sm font-bold tracking-[-0.03em] text-[#FAFAFA] normal-case">
-              ardynansyah<span className="text-[#64DFDF]">.</span>
-            </span>
-            <span className="text-[#3F3F46]" aria-hidden="true">
-              &middot;
-            </span>
-            <p>
-              &copy; {PROFILE.copyrightYear} {PROFILE.fullName}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-[#A1A1AA]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#64DFDF]" aria-hidden="true" />
-            <span>JAKARTA, ID</span>
-            <span className="text-[#3F3F46]" aria-hidden="true">
-              &middot;
-            </span>
-            <time className="tabular-nums text-[#FAFAFA]" dateTime={jakartaTime}>
-              {jakartaTime} WIB
-            </time>
+        {/* Bar bawah tipis: Hak cipta, jam lokal Jakarta & tombol kembali ke atas */}
+        <div className="mt-4 flex flex-col gap-4 border-t border-[#27272A]/60 pt-5 text-xs text-[#A1A1AA] sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            &copy; {PROFILE.copyrightYear} {PROFILE.fullName}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end sm:gap-6">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#64DFDF]" aria-hidden="true" />
+              <span>Jakarta, ID</span>
+              <span className="text-[#3F3F46]" aria-hidden="true">
+                &middot;
+              </span>
+              <time className="tabular-nums text-[#FAFAFA]" dateTime={jakartaTime}>
+                {jakartaTime} WIB
+              </time>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleScrollTop}
+              className="group inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#A1A1AA] transition-colors duration-150 hover:text-[#FAFAFA]"
+            >
+              <span>Ke atas</span>
+              <ArrowUp
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:text-[#64DFDF]"
+                aria-hidden="true"
+              />
+            </button>
           </div>
         </div>
       </div>

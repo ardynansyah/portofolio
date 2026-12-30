@@ -1,24 +1,98 @@
-import { useState } from 'react'
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { useRef, useState } from 'react'
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { NAV_ITEMS } from '../data/portfolio'
 
+const SILKY_EASE: readonly [number, number, number, number] = [0.16, 1, 0.3, 1]
+const HIDE_AFTER_Y = 80
+const HIDE_TRAVEL_PX = 18
+const SHOW_TRAVEL_PX = 12
+
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { scrollYProgress } = useScroll()
+  const [isHidden, setIsHidden] = useState(false)
+
+  const lastScrollYRef = useRef<number>(0)
+  const accumulatedDeltaRef = useRef<number>(0)
+
+  const prefersReducedMotion = useReducedMotion()
+  const { scrollY, scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 240,
     damping: 32,
     restDelta: 0.001,
   })
 
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const step = latest - lastScrollYRef.current
+    lastScrollYRef.current = latest
+
+    if (mobileMenuOpen || latest <= 48) {
+      accumulatedDeltaRef.current = 0
+      if (isHidden) setIsHidden(false)
+      return
+    }
+
+    if (step === 0) return
+
+    // Reset akumulasi saat arah scroll berbalik agar respons balik arah selalu presisi
+    if ((step > 0 && accumulatedDeltaRef.current < 0) || (step < 0 && accumulatedDeltaRef.current > 0)) {
+      accumulatedDeltaRef.current = step
+    } else {
+      accumulatedDeltaRef.current += step
+    }
+
+    if (accumulatedDeltaRef.current >= HIDE_TRAVEL_PX && latest > HIDE_AFTER_Y) {
+      accumulatedDeltaRef.current = 0
+      if (!isHidden) setIsHidden(true)
+    } else if (accumulatedDeltaRef.current <= -SHOW_TRAVEL_PX) {
+      accumulatedDeltaRef.current = 0
+      if (isHidden) setIsHidden(false)
+    }
+  })
+
   const handleMobileLinkClick = () => {
     setMobileMenuOpen(false)
   }
 
+  const hiddenState = isHidden && !mobileMenuOpen
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[#27272A]/60 bg-[#09090B]/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-5 sm:px-8 lg:px-12">
+    <motion.header
+      initial={false}
+      animate={{
+        y: hiddenState ? '-100%' : '0%',
+        opacity: hiddenState ? 0 : 1,
+      }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : {
+              y: { duration: hiddenState ? 0.55 : 0.45, ease: SILKY_EASE },
+              opacity: { duration: hiddenState ? 0.4 : 0.35, ease: SILKY_EASE },
+            }
+      }
+      onFocus={() => setIsHidden(false)}
+      className={`sticky top-0 z-40 border-b border-[#27272A]/60 bg-[#09090B]/90 backdrop-blur-sm will-change-[transform,opacity] ${
+        hiddenState ? 'pointer-events-none' : 'pointer-events-auto'
+      }`}
+    >
+      <motion.div
+        initial={false}
+        animate={{ y: hiddenState ? -6 : 0 }}
+        transition={
+          prefersReducedMotion
+            ? { duration: 0 }
+            : { duration: hiddenState ? 0.45 : 0.42, ease: SILKY_EASE }
+        }
+        className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-5 sm:px-8 lg:px-12"
+      >
         {/* Kiri: Logo wordmark tipografis minimalis tanpa ikon */}
         <a
           href="#beranda"
@@ -45,7 +119,7 @@ export function Navbar() {
         <div className="hidden items-center md:flex">
           <a
             href="#kontak"
-            className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FAFAFA] px-4 py-1.5 text-sm font-bold text-[#09090B] transition-all duration-150 hover:bg-[#64DFDF] active:scale-[0.98]"
+            className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FAFAFA] px-4 py-1.5 text-sm font-bold text-[#09090B] transition-[background-color,transform] duration-150 hover:bg-[#64DFDF] active:scale-[0.98]"
           >
             <span>Hubungi</span>
             <ArrowRight
@@ -59,7 +133,10 @@ export function Navbar() {
         <div className="flex items-center md:hidden">
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            onClick={() => {
+              setIsHidden(false)
+              setMobileMenuOpen((prev) => !prev)
+            }}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
@@ -72,7 +149,7 @@ export function Navbar() {
             )}
           </button>
         </div>
-      </div>
+      </motion.div>
 
       {/* Top Scroll Progress Bar tipis di tepi bawah navbar */}
       <motion.div
@@ -112,6 +189,6 @@ export function Navbar() {
           </a>
         </nav>
       )}
-    </header>
+    </motion.header>
   )
 }

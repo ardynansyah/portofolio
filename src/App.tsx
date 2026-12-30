@@ -51,7 +51,7 @@ export function App() {
       <div className="relative min-h-dvh bg-[#09090B] text-[#FAFAFA]">
         <a
           href="#konten-utama"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border focus:border-[#64DFDF] focus:bg-[#09090B] focus:px-4 focus:py-2 focus:font-mono-meta focus:text-xs focus:text-[#FAFAFA]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-[#64DFDF] focus:bg-[#09090B] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-[#FAFAFA]"
         >
           Lewati ke konten utama
         </a>

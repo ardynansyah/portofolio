@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import {
   animate,
   motion,
@@ -16,18 +16,30 @@ import { MaskedHeading } from './MaskedHeading'
 
 function AnimatedMetricCard({ metric }: { readonly metric: EngineeringMetric }) {
   const ref = useRef<HTMLDivElement | null>(null)
-  const isInView = useInView(ref, { once: true, amount: 0.4 })
+  const valueRef = useRef<HTMLSpanElement | null>(null)
+  const isInView = useInView(ref, { once: false, amount: 0.15 })
   const prefersReducedMotion = useReducedMotion()
-  const [displayValue, setDisplayValue] = useState<number>(0)
 
   useEffect(() => {
-    if (!isInView || prefersReducedMotion) return
+    const valueEl = valueRef.current
+    if (!valueEl) return
 
+    if (prefersReducedMotion) {
+      valueEl.textContent = String(metric.value)
+      return
+    }
+
+    if (!isInView) {
+      valueEl.textContent = '0'
+      return
+    }
+
+    valueEl.textContent = '0'
     const controls = animate(0, metric.value, {
-      duration: 1.35,
+      duration: 1.25,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => {
-        setDisplayValue(Math.round(latest))
+        valueEl.textContent = String(Math.round(latest))
       },
     })
 
@@ -36,14 +48,18 @@ function AnimatedMetricCard({ metric }: { readonly metric: EngineeringMetric }) 
     }
   }, [isInView, metric.value, prefersReducedMotion])
 
-  const effectiveValue = prefersReducedMotion ? metric.value : displayValue
-  const formattedNumber = String(effectiveValue)
-
   return (
     <div ref={ref} className="px-0 py-7 sm:px-6 sm:py-8 first:sm:pl-0 last:sm:pr-0">
-      <p className="font-display text-[clamp(2.6rem,5.2vw,4.6rem)] font-bold leading-none tracking-[-0.04em] tabular-nums text-[#FAFAFA]">
-        <span>{formattedNumber}</span>
-        <span className="text-[#64DFDF]">{metric.suffix}</span>
+      <p
+        aria-label={`${metric.value}${metric.suffix}`}
+        className="font-display text-[clamp(2.6rem,5.2vw,4.6rem)] font-bold leading-none tracking-[-0.04em] tabular-nums text-[#FAFAFA]"
+      >
+        <span ref={valueRef} aria-hidden="true">
+          {prefersReducedMotion ? metric.value : 0}
+        </span>
+        <span aria-hidden="true" className="text-[#64DFDF]">
+          {metric.suffix}
+        </span>
       </p>
       <p className="mt-4 text-sm font-medium text-[#FAFAFA]">{metric.label}</p>
       <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{metric.sublabel}</p>

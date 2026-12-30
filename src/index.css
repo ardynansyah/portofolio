@@ -3,7 +3,6 @@
 @theme {
   --font-display: 'Clash Display', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Satoshi', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-obsidian: #09090B;
   --color-surface: #121215;
@@ -53,10 +52,6 @@
 
 .font-display {
   font-family: var(--font-display);
-}
-
-.font-mono-meta {
-  font-family: var(--font-mono);
 }
 
 /* Hollow outline display typography used in kinetic marquee */

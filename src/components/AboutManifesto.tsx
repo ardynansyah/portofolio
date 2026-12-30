@@ -1,10 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
+import { RotateCw } from 'lucide-react'
 import {
   ENGINEERING_PRINCIPLES,
   MANIFESTO_ACCENT_WORDS,
   MANIFESTO_TEXT,
   PROFILE,
+  type EngineeringPrinciple,
 } from '../data/portfolio'
 
 interface WordCenter {
@@ -13,6 +21,164 @@ interface WordCenter {
 }
 
 const MAGNIFY_SCALE = 1.28
+
+const FLIP_SPRING = {
+  stiffness: 100,
+  damping: 20,
+  mass: 1,
+  restDelta: 0.02,
+  restSpeed: 0.02,
+} as const
+
+interface FlipPrincipleCardProps {
+  readonly principle: EngineeringPrinciple
+  readonly reducedMotion: boolean
+}
+
+function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps) {
+  const [isFlipped, setIsFlipped] = useState(false)
+  const lastPointerTypeRef = useRef<string>('mouse')
+
+  const targetAngle = useMotionValue(0)
+  const rotateY = useSpring(targetAngle, FLIP_SPRING)
+
+  const frontOpacity = useTransform(rotateY, [0, 86, 90], [1, 1, 0])
+  const backOpacity = useTransform(rotateY, [90, 94, 180], [0, 1, 1])
+  const cardScale = useTransform(rotateY, [0, 90, 180], [1, 1.03, 1.01])
+  const cardY = useTransform(rotateY, [0, 90, 180], [0, -5, -2])
+
+  const setFlipped = useCallback(
+    (next: boolean) => {
+      setIsFlipped(next)
+      if (!reducedMotion) {
+        targetAngle.set(next ? 180 : 0)
+      }
+    },
+    [reducedMotion, targetAngle],
+  )
+
+  useEffect(() => {
+    if (reducedMotion) {
+      targetAngle.jump(0)
+    }
+  }, [reducedMotion, targetAngle])
+
+  return (
+    <div
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'touch') {
+          setFlipped(true)
+        }
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== 'touch') {
+          setFlipped(false)
+        }
+      }}
+      style={{ perspective: '1500px' }}
+      className="relative h-[280px] w-full sm:h-[304px]"
+    >
+      <button
+        type="button"
+        onPointerDown={(event) => {
+          lastPointerTypeRef.current = event.pointerType
+        }}
+        onClick={(event) => {
+          if (lastPointerTypeRef.current === 'touch' || event.detail === 0) {
+            setFlipped(!isFlipped)
+          }
+        }}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(':focus-visible')) {
+            setFlipped(true)
+          }
+        }}
+        onBlur={() => setFlipped(false)}
+        aria-pressed={isFlipped}
+        aria-label={`${principle.title}. ${principle.description} ${principle.exampleNote}`}
+        className="absolute inset-0 z-20 cursor-pointer rounded-2xl bg-transparent"
+      />
+
+      <motion.div
+        aria-hidden="true"
+        style={
+          reducedMotion
+            ? undefined
+            : {
+                rotateY,
+                scale: cardScale,
+                y: cardY,
+                transformStyle: 'preserve-3d',
+                WebkitTransformStyle: 'preserve-3d',
+              }
+        }
+        className="pointer-events-none relative h-full w-full will-change-transform"
+      >
+        {/* Sisi Depan Kartu */}
+        <motion.div
+          style={
+            reducedMotion
+              ? {
+                  opacity: isFlipped ? 0 : 1,
+                  transition: 'opacity 220ms ease',
+                }
+              : {
+                  opacity: frontOpacity,
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  transform: 'rotateY(0deg) translateZ(1px)',
+                }
+          }
+          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#27272A]/80 bg-[#121215] p-6 sm:p-8"
+        >
+          <div className="relative z-10 mt-auto mb-auto">
+            <h3 className="font-display text-2xl font-bold leading-[1.02] tracking-[-0.03em] text-[#FAFAFA] sm:text-[28px]">
+              {principle.title}
+            </h3>
+          </div>
+
+          <div className="relative z-10 flex items-center justify-between border-t border-[#27272A]/60 pt-4 text-xs text-[#71717A]">
+            <span>Arahkan kursor untuk detail</span>
+            <RotateCw className="h-3.5 w-3.5 text-[#71717A]" strokeWidth={1.6} aria-hidden="true" />
+          </div>
+        </motion.div>
+
+        {/* Sisi Belakang Kartu (seragam #64DFDF dengan paduan Clash Display + Satoshi seperti referensi) */}
+        <motion.div
+          style={
+            reducedMotion
+              ? {
+                  opacity: isFlipped ? 1 : 0,
+                  transition: 'opacity 220ms ease',
+                }
+              : {
+                  opacity: backOpacity,
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  transform: 'rotateY(180deg) translateZ(1px)',
+                }
+          }
+          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#7CE8E8] bg-[#64DFDF] p-6 shadow-[0_18px_38px_-16px_rgba(0,0,0,0.55)] sm:p-8"
+        >
+          <div className="relative z-10">
+            <h3 className="font-display text-2xl font-bold leading-[1.02] tracking-[-0.03em] text-[#09090B] sm:text-[28px]">
+              {principle.title}
+            </h3>
+            <p className="mt-4 text-[15px] leading-[1.58] font-normal text-[#09090B]/88 sm:text-base">
+              {principle.description}
+            </p>
+          </div>
+
+          <div className="relative z-10 border-t border-[#09090B]/15 pt-3.5">
+            <p className="text-xs leading-relaxed font-medium text-[#09090B]/70">
+              {principle.exampleNote}
+            </p>
+          </div>
+        </motion.div>
+      </motion.div>
+    </div>
+  )
+}
 
 export function AboutManifesto() {
   const quoteContainerRef = useRef<HTMLDivElement | null>(null)
@@ -68,42 +234,37 @@ export function AboutManifesto() {
       return
     }
 
-    measureWords()
-    const resizeObserver = new ResizeObserver(() => {
-      measureWords()
-    })
-    if (quoteContainerRef.current) {
-      resizeObserver.observe(quoteContainerRef.current)
-    }
-    window.addEventListener('resize', measureWords, { passive: true })
-    void document.fonts.ready.then(() => {
-      measureWords()
-    })
-
     let rafId = 0
     let initialized = false
     let currentX = 0
     let currentY = 0
     let currentOpacity = 0
     let currentScale = 0.88
+    let lastP = -1
 
     const tick = () => {
+      rafId = 0
       const container = quoteContainerRef.current
       const centers = wordCentersRef.current
       const lensEl = lensRef.current
       const cloneEl = cloneTextRef.current
 
-      if (container && centers.length > 0 && lensEl && cloneEl) {
-        const rect = container.getBoundingClientRect()
-        const vh = window.innerHeight
+      if (!container || centers.length === 0 || !lensEl || !cloneEl) {
+        return
+      }
 
-        // Hitung progress langsung dari posisi aktual viewport (selalu akurat saat resize/HMR)
-        const startY = vh * 0.86
-        const endY = vh * 0.24 - rect.height
-        const p = Math.max(0, Math.min(1, (startY - rect.top) / Math.max(1, startY - endY)))
+      const rect = container.getBoundingClientRect()
+      const vh = window.innerHeight
 
-        // Sinkronkan nyala kata dasar persis dengan progress lensa
-        const total = centers.length
+      // Hitung progress langsung dari posisi aktual viewport (selalu akurat saat resize/HMR)
+      const startY = vh * 0.86
+      const endY = vh * 0.24 - rect.height
+      const p = Math.max(0, Math.min(1, (startY - rect.top) / Math.max(1, startY - endY)))
+
+      // Sinkronkan nyala kata dasar hanya ketika progress berubah
+      const total = centers.length
+      if (Math.abs(p - lastP) > 0.0004) {
+        lastP = p
         for (let i = 0; i < total; i += 1) {
           const span = wordRefs.current[i]
           if (!span) continue
@@ -115,55 +276,98 @@ export function AboutManifesto() {
           )
           span.style.opacity = (0.22 + wordProgress * 0.78).toFixed(3)
         }
-
-        const floatIndex = p * (total - 1)
-        const idxA = Math.floor(floatIndex)
-        const idxB = Math.min(total - 1, idxA + 1)
-        const localT = floatIndex - idxA
-        const smoothT = localT * localT * (3 - 2 * localT)
-
-        const targetX = centers[idxA].x + (centers[idxB].x - centers[idxA].x) * smoothT
-        const targetY = centers[idxA].y + (centers[idxB].y - centers[idxA].y) * smoothT
-
-        if (!initialized) {
-          currentX = targetX
-          currentY = targetY
-          initialized = true
-        } else {
-          currentX += (targetX - currentX) * 0.2
-          currentY += (targetY - currentY) * 0.2
-        }
-
-        // Lensa selalu tampil penuh selama blok teks berada di dalam layar
-        const isInViewport = rect.bottom > 40 && rect.top < vh - 40
-        const targetOpacity = isInViewport ? 1 : 0
-        const targetScale = isInViewport ? 1 : 0.86
-
-        currentOpacity += (targetOpacity - currentOpacity) * 0.16
-        currentScale += (targetScale - currentScale) * 0.16
-
-        const r = lensRadiusRef.current
-        const lensLeft = currentX - r
-        const lensTop = currentY - r
-
-        lensEl.style.opacity = currentOpacity.toFixed(3)
-        lensEl.style.transform = `translate3d(${lensLeft.toFixed(2)}px, ${lensTop.toFixed(2)}px, 0) scale(${currentScale.toFixed(3)})`
-
-        // Pembesaran optik presisi: titik (currentX, currentY) jatuh tepat di pusat lensa (r, r)
-        const cloneTx = r - currentX * MAGNIFY_SCALE
-        const cloneTy = r - currentY * MAGNIFY_SCALE
-        cloneEl.style.transform = `translate3d(${cloneTx.toFixed(2)}px, ${cloneTy.toFixed(2)}px, 0) scale(${MAGNIFY_SCALE})`
       }
 
-      rafId = window.requestAnimationFrame(tick)
+      const floatIndex = p * (total - 1)
+      const idxA = Math.floor(floatIndex)
+      const idxB = Math.min(total - 1, idxA + 1)
+      const localT = floatIndex - idxA
+      const smoothT = localT * localT * (3 - 2 * localT)
+
+      const targetX = centers[idxA].x + (centers[idxB].x - centers[idxA].x) * smoothT
+      const targetY = centers[idxA].y + (centers[idxB].y - centers[idxA].y) * smoothT
+
+      if (!initialized) {
+        currentX = targetX
+        currentY = targetY
+        initialized = true
+      } else {
+        currentX += (targetX - currentX) * 0.2
+        currentY += (targetY - currentY) * 0.2
+      }
+
+      // Lensa selalu tampil penuh selama blok teks berada di dalam layar
+      const isInViewport = rect.bottom > 40 && rect.top < vh - 40
+      const targetOpacity = isInViewport ? 1 : 0
+      const targetScale = isInViewport ? 1 : 0.86
+
+      currentOpacity += (targetOpacity - currentOpacity) * 0.16
+      currentScale += (targetScale - currentScale) * 0.16
+
+      const dx = Math.abs(targetX - currentX)
+      const dy = Math.abs(targetY - currentY)
+      const dOpacity = Math.abs(targetOpacity - currentOpacity)
+      const dScale = Math.abs(targetScale - currentScale)
+
+      const isSettled = dx < 0.08 && dy < 0.08 && dOpacity < 0.003 && dScale < 0.001
+      if (isSettled) {
+        currentX = targetX
+        currentY = targetY
+        currentOpacity = targetOpacity
+        currentScale = targetScale
+      }
+
+      const r = lensRadiusRef.current
+      const lensLeft = currentX - r
+      const lensTop = currentY - r
+
+      lensEl.style.opacity = currentOpacity.toFixed(3)
+      lensEl.style.transform = `translate3d(${lensLeft.toFixed(2)}px, ${lensTop.toFixed(2)}px, 0) scale(${currentScale.toFixed(3)})`
+
+      // Pembesaran optik presisi: titik (currentX, currentY) jatuh tepat di pusat lensa (r, r)
+      const cloneTx = r - currentX * MAGNIFY_SCALE
+      const cloneTy = r - currentY * MAGNIFY_SCALE
+      cloneEl.style.transform = `translate3d(${cloneTx.toFixed(2)}px, ${cloneTy.toFixed(2)}px, 0) scale(${MAGNIFY_SCALE})`
+
+      // Lanjutkan frame hanya saat lensa masih bergerak agar hover kartu tidak terganggu repaint idle
+      if (!isSettled) {
+        rafId = window.requestAnimationFrame(tick)
+      }
     }
 
-    rafId = window.requestAnimationFrame(tick)
+    const scheduleTick = () => {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(tick)
+      }
+    }
+
+    const handleResize = () => {
+      measureWords()
+      scheduleTick()
+    }
+
+    measureWords()
+    scheduleTick()
+
+    const resizeObserver = new ResizeObserver(() => {
+      handleResize()
+    })
+    if (quoteContainerRef.current) {
+      resizeObserver.observe(quoteContainerRef.current)
+    }
+    window.addEventListener('resize', handleResize, { passive: true })
+    window.addEventListener('scroll', scheduleTick, { passive: true })
+    void document.fonts.ready.then(() => {
+      handleResize()
+    })
 
     return () => {
-      window.cancelAnimationFrame(rafId)
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId)
+      }
       resizeObserver.disconnect()
-      window.removeEventListener('resize', measureWords)
+      window.removeEventListener('resize', handleResize)
+      window.removeEventListener('scroll', scheduleTick)
     }
   }, [measureWords, prefersReducedMotion, words.length])
 
@@ -267,39 +471,33 @@ export function AboutManifesto() {
 
           {/* Atribusi profil */}
           <div className="mt-12 flex items-center gap-4 border-t border-[#27272A]/60 pt-6">
-            <div
-              aria-hidden="true"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#27272A] bg-[#121215] font-display text-base font-bold text-[#FAFAFA]"
-            >
-              a<span className="text-[#64DFDF]">.</span>
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#27272A] bg-[#121215]">
+              <img
+                src="/avatar.jpg"
+                alt={PROFILE.fullName}
+                width={48}
+                height={48}
+                loading="lazy"
+                className="h-full w-full object-cover object-[50%_26%]"
+              />
             </div>
             <div>
               <p className="text-sm font-bold text-[#FAFAFA]">{PROFILE.fullName}</p>
-              <p className="font-mono-meta text-[11px] tracking-widest text-[#A1A1AA] uppercase">
+              <p className="mt-0.5 text-xs text-[#A1A1AA]">
                 {PROFILE.role} &middot; {PROFILE.location}
               </p>
             </div>
           </div>
         </div>
 
-        {/* 3 Kartu Prinsip Engineering */}
+        {/* 3 Kartu Prinsip Engineering (Flip Card 3D saat hover/klik) */}
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
           {ENGINEERING_PRINCIPLES.map((principle) => (
-            <article
+            <FlipPrincipleCard
               key={principle.code}
-              className="group relative overflow-hidden rounded-xl border border-[#27272A]/75 bg-[#121215]/85 p-6 transition-colors duration-200 hover:border-[#64DFDF]/65 sm:p-8"
-            >
-              <div
-                aria-hidden="true"
-                className="card-dot-matrix pointer-events-none absolute top-0 right-0 h-28 w-28 opacity-35 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]"
-              />
-              <h3 className="font-display text-xl font-semibold leading-[1.05] tracking-[-0.03em] text-[#FAFAFA]">
-                {principle.title}
-              </h3>
-              <p className="mt-3 text-sm leading-[1.65] text-[#A1A1AA]">
-                {principle.description}
-              </p>
-            </article>
+              principle={principle}
+              reducedMotion={prefersReducedMotion}
+            />
           ))}
         </div>
       </div>

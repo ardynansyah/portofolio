@@ -38,13 +38,19 @@ export interface Project {
   readonly screenshotAlt: string
 }
 
+export interface TechStackIconItem {
+  readonly name: string
+  readonly iconSrc?: string
+  readonly fallbackIcon?: 'audio' | 'database'
+}
+
 export interface StickyDisciplineCard {
   readonly id: DisciplineSchematicId
   readonly index: string
   readonly kicker: string
   readonly title: string
   readonly description: string
-  readonly tags: readonly string[]
+  readonly icons: readonly TechStackIconItem[]
   readonly caption: string
 }
 
@@ -65,7 +71,9 @@ export interface EngineeringMetric {
 export interface EngineeringPrinciple {
   readonly code: string
   readonly title: string
+  readonly backHeading: string
   readonly description: string
+  readonly exampleNote: string
 }
 
 export interface SocialLink {
@@ -190,7 +198,12 @@ export const STICKY_DISCIPLINES: readonly StickyDisciplineCard[] = [
     title: 'Core Frontend',
     description:
       'Menulis komponen React dengan TypeScript strict tanpa any, custom hooks untuk logika state, dan manipulasi grafis 2D langsung lewat HTML5 Canvas.',
-    tags: ['React', 'TypeScript', 'JavaScript (ES6+)', 'HTML5 / Canvas'],
+    icons: [
+      { name: 'React', iconSrc: '/icons/tech/react.svg' },
+      { name: 'TypeScript', iconSrc: '/icons/tech/typescript.svg' },
+      { name: 'JavaScript', iconSrc: '/icons/tech/javascript.svg' },
+      { name: 'HTML5', iconSrc: '/icons/tech/html5.svg' },
+    ],
     caption: 'TypeScript strict · custom hooks · Canvas 2D',
   },
   {
@@ -200,7 +213,11 @@ export const STICKY_DISCIPLINES: readonly StickyDisciplineCard[] = [
     title: 'Styling & Motion',
     description:
       'Menyusun layout responsif dari layar 320px hingga desktop dengan Tailwind CSS, serta transisi Framer Motion yang hanya menganimasikan transform dan opacity.',
-    tags: ['Tailwind CSS', 'Framer Motion', 'Layout Responsif', 'Animasi Scroll'],
+    icons: [
+      { name: 'Tailwind CSS', iconSrc: '/icons/tech/tailwindcss.svg' },
+      { name: 'Framer Motion', iconSrc: '/icons/tech/framer.svg' },
+      { name: 'CSS3', iconSrc: '/icons/tech/css3.svg' },
+    ],
     caption: 'Tailwind CSS · Framer Motion · reduced-motion',
   },
   {
@@ -210,7 +227,12 @@ export const STICKY_DISCIPLINES: readonly StickyDisciplineCard[] = [
     title: 'Browser APIs',
     description:
       'Memakai langsung API browser tanpa bergantung pada server tambahan: tangkapan kamera WebRTC, audio timer Web Audio API, penyimpanan lokal IndexedDB, dan cache offline PWA.',
-    tags: ['PWA / Offline', 'WebRTC', 'Web Audio API', 'IndexedDB'],
+    icons: [
+      { name: 'PWA', iconSrc: '/icons/tech/pwa.svg' },
+      { name: 'WebRTC', iconSrc: '/icons/tech/webrtc.svg' },
+      { name: 'Web Audio API', fallbackIcon: 'audio' },
+      { name: 'IndexedDB', fallbackIcon: 'database' },
+    ],
     caption: 'WebRTC · Web Audio · IndexedDB · PWA',
   },
   {
@@ -220,7 +242,13 @@ export const STICKY_DISCIPLINES: readonly StickyDisciplineCard[] = [
     title: 'Tooling & Deploy',
     description:
       'Bundling dengan Vite, pengecekan tipe tsc dan oxlint sebelum commit di Git, lalu deploy otomatis ke Vercel dan Cloudflare Pages.',
-    tags: ['Vite', 'Git & GitHub', 'Vercel', 'Cloudflare Pages'],
+    icons: [
+      { name: 'Vite', iconSrc: '/icons/tech/vite.svg' },
+      { name: 'Git', iconSrc: '/icons/tech/git.svg' },
+      { name: 'GitHub', iconSrc: '/icons/tech/github.svg' },
+      { name: 'Vercel', iconSrc: '/icons/tech/vercel.svg' },
+      { name: 'Cloudflare Pages', iconSrc: '/icons/tech/cloudflarepages.svg' },
+    ],
     caption: 'Vite · GitHub · Vercel · Cloudflare Pages',
   },
 ]
@@ -293,20 +321,26 @@ export const ENGINEERING_PRINCIPLES: readonly EngineeringPrinciple[] = [
   {
     code: 'P-01',
     title: 'Bundle ringan dan cepat dimuat',
+    backHeading: 'Cara diterapkan',
     description:
       'Memilih dependensi seperlunya, mengompres aset gambar, dan menjaga animasi hanya memakai transform dan opacity agar tetap lancar di ponsel kelas menengah.',
+    exampleNote: 'Diterapkan pada build Vite di UD Tresnojoyo dan portofolio ini',
   },
   {
     code: 'P-02',
     title: 'Kontrak tipe jelas di TypeScript',
+    backHeading: 'Cara diterapkan',
     description:
       'Setiap props komponen, struktur data, dan state ditulis dalam strict mode sehingga bug tertangkap saat kompilasi sebelum sampai ke pengguna.',
+    exampleNote: 'Diterapkan pada state keranjang Notara dan timer Repulse',
   },
   {
     code: 'P-03',
     title: 'Kerjakan di browser bila memungkinkan',
+    backHeading: 'Cara diterapkan',
     description:
       'Tugas seperti tangkapan kamera WebRTC, olah gambar Canvas, alarm Web Audio, dan simpan data IndexedDB dijalankan langsung di sisi klien tanpa biaya server tambahan.',
+    exampleNote: 'Diterapkan pada strip kamera GoPhotobooth dan alarm lokal Repulse',
   },
 ]
 

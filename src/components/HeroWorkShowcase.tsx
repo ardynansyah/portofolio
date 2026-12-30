@@ -40,6 +40,7 @@ interface FlightTiming {
 interface OrbitTechNode {
   readonly id: string
   readonly label: string
+  readonly iconSrc: string
 }
 
 interface DragOrbitState {
@@ -59,11 +60,11 @@ const INNER_TILT_RAD = -0.11
 const OUTER_TILT_RAD = 0.14
 
 const ORBIT_TECH_NODES: readonly OrbitTechNode[] = [
-  { id: 'react', label: 'React' },
-  { id: 'typescript', label: 'TypeScript' },
-  { id: 'tailwind', label: 'Tailwind' },
-  { id: 'vite', label: 'Vite' },
-  { id: 'framer', label: 'Framer' },
+  { id: 'react', label: 'React', iconSrc: '/icons/tech/react.svg' },
+  { id: 'typescript', label: 'TypeScript', iconSrc: '/icons/tech/typescript.svg' },
+  { id: 'tailwind', label: 'Tailwind CSS', iconSrc: '/icons/tech/tailwindcss.svg' },
+  { id: 'vite', label: 'Vite', iconSrc: '/icons/tech/vite.svg' },
+  { id: 'framer', label: 'Framer Motion', iconSrc: '/icons/tech/framer.svg' },
 ]
 
 // Jendela staggered saat kartu terlepas dari orbit di atas tangan & terbang ke grid Selected Work
@@ -77,73 +78,6 @@ const FLIGHT_CONFIG: readonly FlightTiming[] = [
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
-}
-
-function TechGlyph({ id }: { readonly id: string }) {
-  switch (id) {
-    case 'react':
-      return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="2" fill="currentColor" />
-          <ellipse cx="12" cy="12" rx="9" ry="3.6" stroke="currentColor" strokeWidth="1.5" />
-          <ellipse
-            cx="12"
-            cy="12"
-            rx="9"
-            ry="3.6"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            transform="rotate(60 12 12)"
-          />
-          <ellipse
-            cx="12"
-            cy="12"
-            rx="9"
-            ry="3.6"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            transform="rotate(120 12 12)"
-          />
-        </svg>
-      )
-    case 'typescript':
-      return (
-        <span className="font-mono-meta text-[9px] font-medium tracking-tight text-current">
-          TS
-        </span>
-      )
-    case 'tailwind':
-      return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" aria-hidden="true">
-          <path
-            d="M4 11c1.2-3 3.2-4.5 6-4.5 3.6 0 4.2 2.7 6.3 3.2 1.4.3 2.6-.2 3.7-1.7-1.2 3-3.2 4.5-6 4.5-3.6 0-4.2-2.7-6.3-3.2C6.3 9 5.1 9.5 4 11Zm0 5.5c1.2-3 3.2-4.5 6-4.5 3.6 0 4.2 2.7 6.3 3.2 1.4.3 2.6-.2 3.7-1.7-1.2 3-3.2 4.5-6 4.5-3.6 0-4.2-2.7-6.3-3.2-1.4-.3-2.6.2-3.7 1.7Z"
-            fill="currentColor"
-          />
-        </svg>
-      )
-    case 'vite':
-      return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" aria-hidden="true">
-          <path
-            d="M13.5 3L5.5 13.5h5.2L9.8 21l8.7-11h-5.3L13.5 3Z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )
-    default:
-      return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" aria-hidden="true">
-          <path
-            d="M6 4h12v5.5h-6L6 4Zm0 5.5h6l6 5.5H6V9.5Zm0 5.5h6V20l-6-5Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )
-  }
 }
 
 export function HeroWorkShowcase({
@@ -381,8 +315,8 @@ export function HeroWorkShowcase({
 
         const depthNorm = (Math.sin(angle) + 1) * 0.5
         const isHovered = hoveredItemRef.current === `tech:${tech.id}`
-        const scale = (0.78 + depthNorm * 0.28) * (isHovered ? 1.12 : 1)
-        const opacity = (isHovered ? 1 : 0.42 + depthNorm * 0.58) * orbitFade
+        const scale = (0.78 + depthNorm * 0.28) * (isHovered ? 1.18 : 1)
+        const opacity = (isHovered ? 1 : 0.48 + depthNorm * 0.52) * orbitFade
 
         badgeEl.style.opacity = opacity.toFixed(3)
         badgeEl.style.zIndex = String(isHovered ? 60 : 8 + Math.round(depthNorm * 22))
@@ -689,7 +623,7 @@ export function HeroWorkShowcase({
                     />
                   </svg>
 
-                  {/* Orbit Luar: 5 Badge Tech Stack berputar berlawanan arah */}
+                  {/* Orbit Luar: 5 Ikon Tech Stack berputar berlawanan arah tanpa pill teks */}
                   {ORBIT_TECH_NODES.map((tech, index) => {
                     const hoverKey = `tech:${tech.id}`
                     const isHovered = hoveredItem === hoverKey
@@ -703,16 +637,23 @@ export function HeroWorkShowcase({
                         onMouseLeave={() =>
                           setHoveredItem((curr) => (curr === hoverKey ? null : curr))
                         }
-                        className={`pointer-events-auto absolute top-0 left-0 inline-flex cursor-default items-center gap-1.5 rounded-md border bg-[#121215]/92 px-2.5 py-1.5 transition-colors duration-200 will-change-transform ${
-                          isHovered
-                            ? 'border-[#64DFDF] text-[#FAFAFA]'
-                            : 'border-[#27272A]/90 text-[#A1A1AA]'
-                        }`}
+                        aria-label={tech.label}
+                        className="group/orbit-tech pointer-events-auto absolute top-0 left-0 flex cursor-default items-center justify-center p-1 will-change-transform"
                       >
-                        <span className={isHovered ? 'text-[#64DFDF]' : 'text-[#FAFAFA]'}>
-                          <TechGlyph id={tech.id} />
-                        </span>
-                        <span className="font-mono-meta text-[9px] font-medium tracking-widest whitespace-nowrap text-[#FAFAFA] uppercase">
+                        <img
+                          src={tech.iconSrc}
+                          alt={tech.label}
+                          width={32}
+                          height={32}
+                          draggable={false}
+                          className={`h-7 w-7 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] transition-[filter,transform] duration-200 sm:h-8 sm:w-8 ${
+                            isHovered ? 'brightness-110' : ''
+                          }`}
+                        />
+                        <span
+                          role="tooltip"
+                          className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded bg-[#09090B]/95 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-[#FAFAFA] opacity-0 ring-1 ring-[#27272A] transition-opacity duration-150 group-hover/orbit-tech:opacity-100"
+                        >
                           {tech.label}
                         </span>
                       </div>
@@ -838,9 +779,7 @@ function ProjectGridCard({
       <div ref={metaRef} className="mt-5 flex flex-col justify-between gap-4 will-change-transform">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="truncate font-mono-meta text-[11px] text-[#71717A]">
-              {project.category}
-            </p>
+            <p className="truncate text-xs font-medium text-[#71717A]">{project.category}</p>
             <h3 className="font-display mt-1.5 text-xl font-bold leading-[1.02] tracking-[-0.03em] text-[#FAFAFA] sm:text-2xl">
               {project.title}
             </h3>
@@ -850,9 +789,7 @@ function ProjectGridCard({
             <p className="font-display text-lg font-bold leading-none tracking-[-0.03em] text-[#FAFAFA] sm:text-xl">
               {project.metricHighlight}
             </p>
-            <p className="mt-1 font-mono-meta text-[9px] tracking-wider text-[#A1A1AA]">
-              {project.metricLabel}
-            </p>
+            <p className="mt-1 text-[11px] text-[#A1A1AA]">{project.metricLabel}</p>
           </div>
         </div>
 
@@ -866,7 +803,7 @@ function ProjectGridCard({
             {project.stack.map((tech) => (
               <li
                 key={tech}
-                className="border border-[#27272A]/80 bg-[#121215]/90 px-2 py-0.5 font-mono-meta text-[10px] tracking-wider text-[#A1A1AA] uppercase transition-colors group-hover:border-[#3F3F46] group-hover:text-[#FAFAFA]"
+                className="rounded-md border border-[#27272A]/80 bg-[#121215]/90 px-2.5 py-0.5 text-[11px] font-medium text-[#A1A1AA] transition-colors group-hover:border-[#3F3F46] group-hover:text-[#FAFAFA]"
               >
                 {tech}
               </li>
@@ -878,7 +815,7 @@ function ProjectGridCard({
               href={primaryLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[34px] items-center gap-1 font-mono-meta text-[11px] font-medium tracking-wider text-[#FAFAFA] uppercase transition-colors hover:text-[#64DFDF]"
+              className="inline-flex min-h-[34px] items-center gap-1 text-xs font-medium text-[#FAFAFA] transition-colors hover:text-[#64DFDF]"
             >
               <span>{primaryLabel}</span>
               <ArrowUpRight

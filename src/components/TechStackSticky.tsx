@@ -1,9 +1,11 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { AudioLines, Database } from 'lucide-react'
 import {
   STICKY_DISCIPLINES,
   type DisciplineSchematicId,
   type StickyDisciplineCard,
+  type TechStackIconItem,
 } from '../data/portfolio'
 import { MaskedHeading } from './MaskedHeading'
 
@@ -65,10 +67,11 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
               y="42"
               textAnchor="middle"
               fill="#A1A1AA"
-              fontSize="10"
-              fontFamily="JetBrains Mono, monospace"
+              fontSize="11"
+              fontWeight="500"
+              fontFamily="Satoshi, ui-sans-serif, system-ui, sans-serif"
             >
-              REACT UI
+              React UI
             </text>
 
             <rect
@@ -86,10 +89,11 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
               y="99"
               textAnchor="middle"
               fill="#FAFAFA"
-              fontSize="10"
-              fontFamily="JetBrains Mono, monospace"
+              fontSize="11"
+              fontWeight="500"
+              fontFamily="Satoshi, ui-sans-serif, system-ui, sans-serif"
             >
-              STRICT TS
+              Strict TS
             </text>
 
             <rect x="132" y="134" width="96" height="36" rx="6" fill="#0C0C0F" stroke="#3F3F46" />
@@ -98,10 +102,11 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
               y="156"
               textAnchor="middle"
               fill="#A1A1AA"
-              fontSize="10"
-              fontFamily="JetBrains Mono, monospace"
+              fontSize="11"
+              fontWeight="500"
+              fontFamily="Satoshi, ui-sans-serif, system-ui, sans-serif"
             >
-              HOOKS
+              Hooks
             </text>
 
             <circle cx="36" cy="95" r="5" fill="#121215" stroke="#52525B" strokeWidth="1.5" />
@@ -111,8 +116,8 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
               y="80"
               textAnchor="end"
               fill="#71717A"
-              fontSize="9"
-              fontFamily="JetBrains Mono, monospace"
+              fontSize="10"
+              fontFamily="Satoshi, ui-sans-serif, system-ui, sans-serif"
             >
               render
             </text>
@@ -145,10 +150,8 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
           <div className="grid grid-cols-12 gap-3">
             <div className="col-span-6 rounded-lg border border-[#27272A] bg-[#0C0C0F] p-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono-meta text-[9px] tracking-widest text-[#71717A] uppercase">
-                  EASING
-                </span>
-                <span className="font-mono-meta text-[9px] text-[#64DFDF]">0.22, 1</span>
+                <span className="text-[11px] font-medium text-[#71717A]">Easing</span>
+                <span className="text-[11px] font-medium tabular-nums text-[#64DFDF]">0.22, 1</span>
               </div>
               <svg viewBox="0 0 120 62" fill="none" className="mt-2 h-14 w-full" aria-hidden="true">
                 <line x1="6" y1="54" x2="114" y2="54" stroke="#27272A" strokeDasharray="3 3" />
@@ -166,9 +169,7 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
             </div>
 
             <div className="col-span-6 flex flex-col justify-between rounded-lg border border-[#27272A] bg-[#0C0C0F] p-3">
-              <span className="font-mono-meta text-[9px] tracking-widest text-[#71717A] uppercase">
-                TOKENS
-              </span>
+              <span className="text-[11px] font-medium text-[#71717A]">Tokens</span>
               <div className="mt-2 flex items-center gap-2">
                 <span className="h-6 w-6 rounded-full border border-[#3F3F46] bg-[#09090B]" />
                 <span className="h-6 w-6 rounded-full border border-[#3F3F46] bg-[#18181C]" />
@@ -189,9 +190,9 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
             <span className="font-display text-3xl font-bold tracking-[-0.03em] text-[#FAFAFA]">
               Aa
             </span>
-            <div className="space-y-1.5 text-right font-mono-meta text-[9px] tracking-widest text-[#A1A1AA] uppercase">
-              <p className="text-[#FAFAFA]">CLASH DISPLAY &middot; SATOSHI</p>
-              <p>12-COL SWISS EDITORIAL GRID</p>
+            <div className="space-y-0.5 text-right text-[11px] text-[#A1A1AA]">
+              <p className="font-medium text-[#FAFAFA]">Clash Display &middot; Satoshi</p>
+              <p>Grid editorial 12 kolom</p>
             </div>
           </div>
         </div>
@@ -200,16 +201,14 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
     case 'browser-apis':
       return (
         <div className="w-full max-w-[380px] rounded-lg border border-[#27272A] bg-[#0C0C0F] p-4">
-          <div className="flex items-center justify-between border-b border-[#27272A]/80 pb-2.5 font-mono-meta text-[9px] tracking-widest uppercase">
-            <span className="text-[#FAFAFA]">RUNTIME &middot; NATIVE APIS</span>
-            <span className="text-[#64DFDF]">60FPS</span>
+          <div className="flex items-center justify-between border-b border-[#27272A]/80 pb-2.5 text-[11px] font-medium">
+            <span className="text-[#FAFAFA]">Runtime &middot; Native APIs</span>
+            <span className="tabular-nums text-[#64DFDF]">60 fps</span>
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-2.5">
             <div className="rounded border border-[#27272A]/80 bg-[#121215] p-2.5">
-              <span className="block font-mono-meta text-[8px] tracking-widest text-[#71717A] uppercase">
-                AUDIO
-              </span>
+              <span className="block text-[10px] font-medium text-[#71717A]">Audio</span>
               <div className="mt-3 flex h-9 items-end justify-between gap-1" aria-hidden="true">
                 {[0.4, 0.9, 0.55, 1, 0.65].map((scale, idx) => (
                   <motion.span
@@ -228,9 +227,7 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
             </div>
 
             <div className="rounded border border-[#27272A]/80 bg-[#121215] p-2.5">
-              <span className="block font-mono-meta text-[8px] tracking-widest text-[#71717A] uppercase">
-                WEBRTC
-              </span>
+              <span className="block text-[10px] font-medium text-[#71717A]">WebRTC</span>
               <div className="relative mx-auto mt-3 flex h-9 w-12 items-center justify-center border border-[#3F3F46]">
                 <span className="absolute -top-px -left-px h-2 w-2 border-t border-l border-[#64DFDF]" />
                 <span className="absolute -right-px -bottom-px h-2 w-2 border-r border-b border-[#64DFDF]" />
@@ -239,9 +236,7 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
             </div>
 
             <div className="rounded border border-[#27272A]/80 bg-[#121215] p-2.5">
-              <span className="block font-mono-meta text-[8px] tracking-widest text-[#71717A] uppercase">
-                IDB / PWA
-              </span>
+              <span className="block text-[10px] font-medium text-[#71717A]">IDB / PWA</span>
               <div className="mt-3 space-y-1.5">
                 <div className="h-1.5 w-full rounded-full bg-[#27272A]">
                   <div className="h-full w-4/5 rounded-full bg-[#64DFDF]" />
@@ -249,7 +244,7 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
                 <div className="h-1.5 w-full rounded-full bg-[#27272A]">
                   <div className="h-full w-3/5 rounded-full bg-[#FAFAFA]/75" />
                 </div>
-                <span className="block font-mono-meta text-[8px] text-[#A1A1AA]">CACHED</span>
+                <span className="block text-[10px] text-[#A1A1AA]">Tersimpan</span>
               </div>
             </div>
           </div>
@@ -259,32 +254,32 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
     case 'tooling-deploy':
       return (
         <div className="grid w-full max-w-[390px] grid-cols-12 items-center gap-3">
-          <div className="col-span-5 space-y-2 font-mono-meta text-[9px] tracking-widest uppercase">
+          <div className="col-span-5 space-y-2 text-xs font-medium">
             <div className="rounded-md border border-[#27272A] bg-[#0C0C0F] px-3 py-2 text-[#A1A1AA]">
-              TSC
+              TypeScript
             </div>
             <div className="rounded-md border border-[#64DFDF]/50 bg-[#0C0C0F] px-3 py-2 text-[#FAFAFA]">
-              VITE
+              Vite
             </div>
             <div className="rounded-md border border-[#64DFDF] bg-[#64DFDF]/10 px-3 py-2 text-[#64DFDF]">
-              EDGE
+              Edge
             </div>
           </div>
 
-          <div className="col-span-7 rounded-lg border border-[#27272A] bg-[#0C0C0F] p-3.5 font-mono-meta text-[10px]">
-            <div className="mb-2.5 flex items-center justify-between border-b border-[#27272A]/70 pb-1.5 text-[9px] text-[#71717A]">
-              <span>terminal</span>
-              <span className="text-[#64DFDF]">● READY</span>
+          <div className="col-span-7 rounded-lg border border-[#27272A] bg-[#0C0C0F] p-3.5 text-[11px]">
+            <div className="mb-2.5 flex items-center justify-between border-b border-[#27272A]/70 pb-1.5 text-[10px] text-[#71717A]">
+              <span>Build log</span>
+              <span className="font-medium text-[#64DFDF]">Siap</span>
             </div>
             <div className="space-y-1.5 leading-relaxed">
-              <p className="text-[#A1A1AA]">&gt; vite build --prod</p>
+              <p className="text-[#A1A1AA]">vite build --prod</p>
               <p className="text-[#A1A1AA]">
-                &gt; tsc -b ....... <span className="text-[#FAFAFA]">ok</span>
+                tsc -b &middot; <span className="text-[#FAFAFA]">lolos</span>
               </p>
               <p className="text-[#A1A1AA]">
-                &gt; oxlint ....... <span className="text-[#FAFAFA]">ok</span>
+                oxlint &middot; <span className="text-[#FAFAFA]">lolos</span>
               </p>
-              <p className="text-[#64DFDF]">✓ deployed to edge</p>
+              <p className="font-medium text-[#64DFDF]">Terbit ke edge</p>
             </div>
             <div className="mt-3 h-[2px] w-full overflow-hidden bg-[#27272A]">
               <motion.div
@@ -298,6 +293,43 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
         </div>
       )
   }
+}
+
+function TechIconBadge({ item }: { readonly item: TechStackIconItem }) {
+  return (
+    <li className="group/icon relative flex items-center justify-center">
+      {item.iconSrc ? (
+        <img
+          src={item.iconSrc}
+          alt={item.name}
+          title={item.name}
+          width={32}
+          height={32}
+          loading="lazy"
+          className="h-7 w-7 object-contain opacity-90 transition-[opacity,transform] duration-150 group-hover/icon:-translate-y-0.5 group-hover/icon:opacity-100 sm:h-8 sm:w-8"
+        />
+      ) : item.fallbackIcon === 'audio' ? (
+        <AudioLines
+          aria-label={item.name}
+          className="h-7 w-7 text-[#64DFDF] opacity-90 transition-[opacity,transform] duration-150 group-hover/icon:-translate-y-0.5 group-hover/icon:opacity-100 sm:h-8 sm:w-8"
+          strokeWidth={1.6}
+        />
+      ) : (
+        <Database
+          aria-label={item.name}
+          className="h-7 w-7 text-[#FAFAFA] opacity-85 transition-[opacity,transform] duration-150 group-hover/icon:-translate-y-0.5 group-hover/icon:opacity-100 sm:h-8 sm:w-8"
+          strokeWidth={1.6}
+        />
+      )}
+
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded bg-[#09090B] px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-[#FAFAFA] opacity-0 ring-1 ring-[#27272A] transition-opacity duration-150 group-hover/icon:opacity-100"
+      >
+        {item.name}
+      </span>
+    </li>
+  )
 }
 
 interface TabShoulderProps {
@@ -369,7 +401,7 @@ function StickyBookSheet({ card, index, total, progress }: StickyBookSheetProps)
 
   return (
     <div
-      className="sticky top-[64px] w-full"
+      className="sticky top-0 w-full"
       style={{
         zIndex: 10 + index,
       }}
@@ -382,14 +414,13 @@ function StickyBookSheet({ card, index, total, progress }: StickyBookSheetProps)
 
             <div
               style={{ backgroundColor: sheetBg }}
-              className={`flex h-full items-center gap-2 border-t border-[#27272A] ${
+              className={`flex h-full items-center border-t border-[#27272A] ${
                 isFirst
                   ? 'w-[152px] pl-5 pr-3 sm:w-[156px] sm:pl-8 lg:w-[196px] lg:pl-12 lg:pr-4'
                   : 'w-[140px] justify-center px-2 sm:w-[136px] lg:w-[172px] lg:px-3'
               }`}
             >
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#64DFDF]" aria-hidden="true" />
-              <span className="truncate font-mono-meta text-[11px] font-medium whitespace-nowrap text-[#FAFAFA] lg:text-xs">
+              <span className="truncate text-xs font-medium whitespace-nowrap text-[#FAFAFA]">
                 {card.title}
               </span>
             </div>
@@ -416,47 +447,40 @@ function StickyBookSheet({ card, index, total, progress }: StickyBookSheetProps)
             className="pointer-events-none absolute inset-0 z-20 bg-[#09090B]"
           />
 
-          <div className="relative z-10 mx-auto flex min-h-[calc(100svh-120px)] max-w-[1360px] flex-col justify-between gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+          <div className="relative z-10 mx-auto flex min-h-[calc(100svh-48px)] max-w-[1360px] flex-col justify-center gap-8 px-5 pt-10 pb-24 sm:gap-10 sm:px-8 sm:pt-12 sm:pb-28 lg:gap-12 lg:px-12 lg:pt-14 lg:pb-36">
             {/* Baris atas: konteks singkat */}
             <div className="flex items-center justify-between gap-4">
-              <p className="font-mono-meta text-xs text-[#A1A1AA]">{card.kicker}</p>
+              <p className="text-xs font-medium text-[#A1A1AA]">{card.kicker}</p>
             </div>
 
             {/* Baris tengah: judul besar kiri + diagram SVG teknis kanan */}
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
-                <MaskedHeading
-                  as="h3"
-                  lines={[card.title]}
-                  className="text-[clamp(2.5rem,6.2vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
-                />
+                <h3 className="font-display text-[clamp(2.5rem,6.2vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]">
+                  {card.title}
+                </h3>
               </div>
 
               <div className="flex flex-col items-start lg:col-span-5 lg:items-end">
                 <DisciplineSchematic id={card.id} />
-                <span className="mt-3 font-mono-meta text-[11px] text-[#71717A]">
+                <span className="mt-3 text-xs text-[#71717A]">
                   {card.caption}
                 </span>
               </div>
             </div>
 
-            {/* Baris bawah: deskripsi kiri + tag teknologi kanan */}
-            <div className="flex flex-col justify-between gap-6 border-t border-[#27272A]/60 pt-7 lg:flex-row lg:items-end">
+            {/* Baris bawah: deskripsi kiri + ikon teknologi kanan */}
+            <div className="flex flex-col justify-between gap-6 border-t border-[#27272A]/60 pt-6 lg:flex-row lg:items-center">
               <p className="max-w-[48ch] text-sm leading-[1.65] text-[#A1A1AA] sm:text-base">
                 {card.description}
               </p>
 
               <ul
                 aria-label={`Teknologi ${card.title}`}
-                className="flex flex-wrap gap-2 lg:justify-end"
+                className="flex flex-wrap items-center gap-5 sm:gap-6 lg:justify-end"
               >
-                {card.tags.map((tag) => (
-                  <li
-                    key={tag}
-                    className="rounded-full border border-[#27272A] bg-[#09090B]/80 px-3.5 py-1.5 font-mono-meta text-[11px] tracking-wider text-[#E4E4E7] transition-colors hover:border-[#64DFDF]/70 hover:text-[#64DFDF]"
-                  >
-                    {tag}
-                  </li>
+                {card.icons.map((item) => (
+                  <TechIconBadge key={item.name} item={item} />
                 ))}
               </ul>
             </div>
@@ -481,7 +505,7 @@ export function TechStackSticky() {
       className="relative border-b border-[#27272A]/60"
     >
       {/* Header section tetap sejajar kontainer editorial */}
-      <div className="mx-auto max-w-[1360px] px-5 pt-20 pb-14 sm:px-8 sm:pt-24 lg:px-12 lg:pt-28">
+      <div className="mx-auto max-w-[1360px] px-5 pt-16 pb-10 sm:px-8 sm:pt-20 sm:pb-12 lg:px-12 lg:pt-22 lg:pb-12">
         <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <MaskedHeading
