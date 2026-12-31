@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { NAV_ITEMS } from '../data/portfolio'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { gsap } from '../lib/gsap'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 
 const HIDE_AFTER_Y = 80
 const HIDE_TRAVEL_PX = 18
@@ -11,16 +11,22 @@ const SHOW_TRAVEL_PX = 12
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isHidden, setIsHidden] = useState(false)
+  const [activeHref, setActiveHref] = useState<string | null>(null)
 
   const headerRef = useRef<HTMLElement | null>(null)
   const innerRef = useRef<HTMLDivElement | null>(null)
   const progressWrapRef = useRef<HTMLDivElement | null>(null)
   const progressBarRef = useRef<HTMLDivElement | null>(null)
 
+  const navContainerRef = useRef<HTMLElement | null>(null)
+  const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
+  const indicatorRef = useRef<HTMLSpanElement | null>(null)
+
   const lastScrollYRef = useRef<number>(0)
   const accumulatedDeltaRef = useRef<number>(0)
   const isHiddenRef = useRef<boolean>(false)
   const mobileMenuOpenRef = useRef<boolean>(false)
+  const activeHrefRef = useRef<string | null>(null)
 
   const prefersReducedMotion = useReducedMotion()
 
@@ -32,12 +38,80 @@ export function Navbar() {
     }
   }, [mobileMenuOpen])
 
-  // Progress bar scroll global + deteksi arah scroll terintegrasi GSAP ScrollTrigger
+  const syncIndicator = useCallback(
+    (targetHref: string | null, immediate = false) => {
+      const indicator = indicatorRef.current
+      const nav = navContainerRef.current
+      if (!indicator || !nav) return
+
+      if (!targetHref) {
+        gsap.to(indicator, {
+          opacity: 0,
+          duration: immediate || prefersReducedMotion ? 0 : 0.22,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        })
+        return
+      }
+
+      const linkEl = navLinkRefs.current[targetHref]
+      if (!linkEl) return
+
+      const navRect = nav.getBoundingClientRect()
+      const linkRect = linkEl.getBoundingClientRect()
+      const textWidth = Math.max(18, linkRect.width - 24)
+      const targetX = linkRect.left - navRect.left + (linkRect.width - textWidth) * 0.5
+
+      if (immediate || prefersReducedMotion) {
+        gsap.set(indicator, { x: targetX, width: textWidth, opacity: 1 })
+        return
+      }
+
+      gsap.to(indicator, {
+        x: targetX,
+        width: textWidth,
+        opacity: 1,
+        duration: 0.36,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      })
+    },
+    [prefersReducedMotion],
+  )
+
+  // Geser garis indikator #64DFDF saat section aktif berganti
+  useEffect(() => {
+    activeHrefRef.current = activeHref
+    syncIndicator(activeHref, false)
+  }, [activeHref, syncIndicator])
+
+  // Jaga presisi posisi indikator saat lebar layar berubah
+  useEffect(() => {
+    const nav = navContainerRef.current
+    if (!nav) return
+
+    const resizeObserver = new ResizeObserver(() => {
+      syncIndicator(activeHrefRef.current, true)
+    })
+    resizeObserver.observe(nav)
+
+    return () => {
+      resizeObserver.disconnect()
+    }
+  }, [syncIndicator])
+
+  // Progress bar scroll global + deteksi arah scroll + pelacakan section aktif via GSAP ScrollTrigger
   useEffect(() => {
     const progressBar = progressBarRef.current
     if (!progressBar) return
 
     gsap.set(progressBar, { scaleX: 0, transformOrigin: 'left center' })
+
+    const setSectionActive = (href: string | null) => {
+      if (activeHrefRef.current === href) return
+      activeHrefRef.current = href
+      setActiveHref(href)
+    }
 
     const ctx = gsap.context(() => {
       gsap.to(progressBar, {
@@ -88,6 +162,33 @@ export function Navbar() {
             }
           },
         },
+      })
+
+      // Reset indikator saat kembali ke Hero (#beranda)
+      const heroEl = document.getElementById('beranda')
+      if (heroEl) {
+        ScrollTrigger.create({
+          trigger: heroEl,
+          start: 'top top',
+          end: 'bottom 45%',
+          onEnter: () => setSectionActive(null),
+          onEnterBack: () => setSectionActive(null),
+        })
+      }
+
+      // Lacak tiap section navigasi tanpa scroll listener terpisah
+      NAV_ITEMS.forEach((item) => {
+        const targetId = item.href.replace(/^#/, '')
+        const sectionEl = document.getElementById(targetId)
+        if (!sectionEl) return
+
+        ScrollTrigger.create({
+          trigger: sectionEl,
+          start: 'top 45%',
+          end: 'bottom 45%',
+          onEnter: () => setSectionActive(item.href),
+          onEnterBack: () => setSectionActive(item.href),
+        })
       })
     })
 
@@ -146,41 +247,77 @@ export function Navbar() {
           isHiddenRef.current = false
           setIsHidden(false)
         }}
-        className={`sticky top-0 z-40 border-b border-[#27272A]/60 bg-[#09090B]/90 backdrop-blur-sm will-change-[transform,opacity] ${
+        className={`sticky top-0 z-40 border-b border-[#27272A]/70 bg-[#09090B]/92 backdrop-blur-sm will-change-[transform,opacity] ${
           hiddenState ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
       >
         <div
           ref={innerRef}
-          className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-5 sm:px-8 lg:px-12"
+          className="mx-auto flex h-16 max-w-[1360px] items-stretch justify-between px-5 sm:px-8 lg:px-12"
         >
-          {/* Kiri: Logo wordmark tipografis minimalis tanpa ikon */}
-          <a
-            href="#beranda"
-            className="font-display text-xl font-bold tracking-[-0.03em] text-[#FAFAFA] transition-opacity hover:opacity-85"
-            aria-label="Kembali ke atas, ardynansyah."
-          >
-            ardynansyah<span className="text-[#64DFDF]">.</span>
-          </a>
+          {/* Sel Kiri: Wordmark tipografis dengan sekat vertikal Swiss grid */}
+          <div className="flex items-center md:border-r md:border-[#27272A]/65 md:pr-8 lg:pr-10">
+            <a
+              href="#beranda"
+              onClick={() => setActiveHref(null)}
+              className="font-display text-xl font-bold tracking-[-0.03em] text-[#FAFAFA] transition-opacity duration-150 hover:opacity-85"
+              aria-label="Kembali ke atas, ardynansyah."
+            >
+              ardynansyah<span className="text-[#64DFDF]">.</span>
+            </a>
+          </div>
 
-          {/* Tengah: Link navigasi desktop */}
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-sm font-medium text-[#A1A1AA] transition-colors duration-150 hover:text-[#FAFAFA]"
-              >
-                {item.label}
-              </a>
-            ))}
+          {/* Sel Tengah: Navigasi desktop + indikator garis #64DFDF bergeser otomatis + text roll halus */}
+          <nav
+            ref={navContainerRef}
+            aria-label="Navigasi utama"
+            className="relative hidden flex-1 items-stretch justify-center gap-1 px-4 md:flex lg:gap-2"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeHref === item.href
+              return (
+                <a
+                  key={item.href}
+                  ref={(el) => {
+                    navLinkRefs.current[item.href] = el
+                  }}
+                  href={item.href}
+                  aria-current={isActive ? 'location' : undefined}
+                  className="group relative inline-flex items-center px-3 text-sm font-medium transition-colors duration-150 lg:px-3.5"
+                >
+                  <span className="relative block h-[1.35em] overflow-hidden leading-[1.35em]">
+                    <span
+                      className={`block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:-translate-y-full ${
+                        isActive ? 'text-[#FAFAFA]' : 'text-[#A1A1AA]'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="block text-[#FAFAFA] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:-translate-y-full"
+                    >
+                      {item.label}
+                    </span>
+                  </span>
+                </a>
+              )
+            })}
+
+            {/* Garis indikator aktif #64DFDF yang meluncur mulus mengikuti section aktif */}
+            <span
+              ref={indicatorRef}
+              aria-hidden="true"
+              style={{ opacity: 0, width: 0 }}
+              className="pointer-events-none absolute bottom-[12px] left-0 h-[2px] rounded-full bg-[#64DFDF] will-change-transform"
+            />
           </nav>
 
-          {/* Kanan: CTA putih solid pill */}
-          <div className="hidden items-center md:flex">
+          {/* Sel Kanan: Sekat vertikal Swiss grid + CTA Hubungi */}
+          <div className="hidden items-center md:flex md:border-l md:border-[#27272A]/65 md:pl-8 lg:pl-10">
             <a
               href="#kontak"
-              className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FAFAFA] px-4 py-1.5 text-sm font-bold text-[#09090B] transition-[background-color,transform] duration-150 hover:bg-[#64DFDF] active:scale-[0.98]"
+              className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#FAFAFA] px-4.5 py-1.5 text-sm font-bold text-[#09090B] transition-[background-color,transform] duration-150 hover:bg-[#64DFDF] active:scale-[0.98]"
             >
               <span>Hubungi</span>
               <ArrowRight
@@ -202,7 +339,7 @@ export function Navbar() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
               aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#27272A]/80 bg-[#121215] text-[#FAFAFA] transition-colors hover:border-[#64DFDF]/70"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#27272A]/80 bg-[#121215] text-[#FAFAFA] transition-colors hover:border-[#52525B]"
             >
               {mobileMenuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -221,17 +358,29 @@ export function Navbar() {
             className="border-t border-[#27272A]/60 bg-[#09090B] px-5 py-5 sm:px-8 md:hidden"
           >
             <div className="flex flex-col divide-y divide-[#27272A]/60 overflow-hidden rounded-xl border border-[#27272A]/60 bg-[#121215]">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={handleMobileLinkClick}
-                  className="flex min-h-[48px] items-center justify-between px-4 text-sm font-medium text-[#FAFAFA] transition-colors hover:bg-[#18181C]"
-                >
-                  <span>{item.label}</span>
-                  <ArrowRight className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
-                </a>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeHref === item.href
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={handleMobileLinkClick}
+                    aria-current={isActive ? 'location' : undefined}
+                    className="flex min-h-[48px] items-center justify-between px-4 text-sm font-medium text-[#FAFAFA] transition-colors hover:bg-[#18181C]"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                          isActive ? 'bg-[#64DFDF]' : 'bg-[#3F3F46]'
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
+                  </a>
+                )
+              })}
             </div>
 
             <a
