@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { useEffect, useRef } from 'react'
 import { AudioLines, Database } from 'lucide-react'
 import {
   STICKY_DISCIPLINES,
@@ -7,6 +6,8 @@ import {
   type StickyDisciplineCard,
   type TechStackIconItem,
 } from '../data/portfolio'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 import { MaskedHeading } from './MaskedHeading'
 
 // Warna permukaan bertingkat halus agar batas antar tab buku tetap terbaca saat bertumpuk
@@ -25,11 +26,76 @@ const TAB_OFFSET_CLASSES: readonly string[] = [
   'ml-[102px] sm:ml-[448px] lg:ml-[584px]',
 ]
 
-function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
+function DisciplineSchematic({
+  id,
+  reducedMotion,
+}: {
+  readonly id: DisciplineSchematicId
+  readonly reducedMotion: boolean
+}) {
+  const rootRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || reducedMotion) return
+
+    const ctx = gsap.context(() => {
+      const sweepEl = root.querySelector<HTMLElement>('[data-gsap-sweep]')
+      if (sweepEl) {
+        gsap.fromTo(
+          sweepEl,
+          { xPercent: -40 },
+          {
+            xPercent: 120,
+            duration: 2.8,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          },
+        )
+      }
+
+      const barEls = root.querySelectorAll<HTMLElement>('[data-gsap-bar]')
+      barEls.forEach((bar, idx) => {
+        const peak = Number(bar.dataset.peak ?? '0.8')
+        gsap.fromTo(
+          bar,
+          { scaleY: peak * 0.45, transformOrigin: 'bottom center' },
+          {
+            scaleY: peak,
+            duration: 0.75 + idx * 0.12,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          },
+        )
+      })
+
+      const progressEl = root.querySelector<HTMLElement>('[data-gsap-progress]')
+      if (progressEl) {
+        gsap.fromTo(
+          progressEl,
+          { scaleX: 0.15, transformOrigin: 'left center' },
+          {
+            scaleX: 1,
+            duration: 1.6,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          },
+        )
+      }
+    }, root)
+
+    return () => {
+      ctx.revert()
+    }
+  }, [id, reducedMotion])
+
   switch (id) {
     case 'core-frontend':
       return (
-        <div className="relative flex w-full max-w-[380px] flex-col items-center">
+        <div ref={rootRef} className="relative flex w-full max-w-[380px] flex-col items-center">
           <svg
             viewBox="0 0 360 190"
             fill="none"
@@ -146,7 +212,7 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
 
     case 'styling-motion':
       return (
-        <div className="w-full max-w-[380px] space-y-3">
+        <div ref={rootRef} className="w-full max-w-[380px] space-y-3">
           <div className="grid grid-cols-12 gap-3">
             <div className="col-span-6 rounded-lg border border-[#27272A] bg-[#0C0C0F] p-3">
               <div className="flex items-center justify-between">
@@ -177,10 +243,9 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
                 <span className="h-6 w-6 rounded-full bg-[#64DFDF]" />
               </div>
               <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#18181C]">
-                <motion.div
-                  animate={{ x: ['-40%', '120%'] }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-                  className="h-full w-1/2 rounded-full bg-[#64DFDF]"
+                <div
+                  data-gsap-sweep=""
+                  className="h-full w-1/2 rounded-full bg-[#64DFDF] will-change-transform"
                 />
               </div>
             </div>
@@ -200,7 +265,7 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
 
     case 'browser-apis':
       return (
-        <div className="w-full max-w-[380px] rounded-lg border border-[#27272A] bg-[#0C0C0F] p-4">
+        <div ref={rootRef} className="w-full max-w-[380px] rounded-lg border border-[#27272A] bg-[#0C0C0F] p-4">
           <div className="flex items-center justify-between border-b border-[#27272A]/80 pb-2.5 text-[11px] font-medium">
             <span className="text-[#FAFAFA]">Runtime &middot; Native APIs</span>
             <span className="tabular-nums text-[#64DFDF]">60 fps</span>
@@ -211,16 +276,12 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
               <span className="block text-[10px] font-medium text-[#71717A]">Audio</span>
               <div className="mt-3 flex h-9 items-end justify-between gap-1" aria-hidden="true">
                 {[0.4, 0.9, 0.55, 1, 0.65].map((scale, idx) => (
-                  <motion.span
+                  <span
                     key={idx}
-                    animate={{ scaleY: [scale * 0.45, scale, scale * 0.55] }}
-                    transition={{
-                      duration: 1.4 + idx * 0.18,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }}
-                    style={{ originY: 1 }}
-                    className={`h-full w-1.5 rounded-[1px] ${idx === 3 ? 'bg-[#64DFDF]' : 'bg-[#FAFAFA]/75'}`}
+                    data-gsap-bar=""
+                    data-peak={String(scale)}
+                    style={{ transform: `scaleY(${scale})`, transformOrigin: 'bottom center' }}
+                    className={`h-full w-1.5 rounded-[1px] will-change-transform ${idx === 3 ? 'bg-[#64DFDF]' : 'bg-[#FAFAFA]/75'}`}
                   />
                 ))}
               </div>
@@ -253,7 +314,7 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
 
     case 'tooling-deploy':
       return (
-        <div className="grid w-full max-w-[390px] grid-cols-12 items-center gap-3">
+        <div ref={rootRef} className="grid w-full max-w-[390px] grid-cols-12 items-center gap-3">
           <div className="col-span-5 space-y-2 text-xs font-medium">
             <div className="rounded-md border border-[#27272A] bg-[#0C0C0F] px-3 py-2 text-[#A1A1AA]">
               TypeScript
@@ -282,11 +343,9 @@ function DisciplineSchematic({ id }: { readonly id: DisciplineSchematicId }) {
               <p className="font-medium text-[#64DFDF]">Terbit ke edge</p>
             </div>
             <div className="mt-3 h-[2px] w-full overflow-hidden bg-[#27272A]">
-              <motion.div
-                animate={{ scaleX: [0.15, 1, 0.15] }}
-                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                style={{ originX: 0 }}
-                className="h-full w-full bg-[#64DFDF]"
+              <div
+                data-gsap-progress=""
+                className="h-full w-full origin-left bg-[#64DFDF] will-change-transform"
               />
             </div>
           </div>
@@ -384,17 +443,11 @@ function TabShoulder({ side, fill }: TabShoulderProps) {
 interface StickyBookSheetProps {
   readonly card: StickyDisciplineCard
   readonly index: number
-  readonly total: number
-  readonly progress: MotionValue<number>
+  readonly reducedMotion: boolean
+  readonly veilRef: (el: HTMLDivElement | null) => void
 }
 
-function StickyBookSheet({ card, index, total, progress }: StickyBookSheetProps) {
-  const isLast = index === total - 1
-  const step = 1 / total
-  const rangeStart = index * step
-  const rangeEnd = Math.min(1, (index + 1.15) * step)
-  const veilOpacity = useTransform(progress, [rangeStart, rangeEnd], [0, isLast ? 0 : 0.36])
-
+function StickyBookSheet({ card, index, reducedMotion, veilRef }: StickyBookSheetProps) {
   const sheetBg = SHEET_BACKGROUNDS[index] ?? '#141418'
   const offsetClass = TAB_OFFSET_CLASSES[index] ?? 'ml-0'
   const isFirst = index === 0
@@ -440,10 +493,11 @@ function StickyBookSheet({ card, index, total, progress }: StickyBookSheetProps)
             className="card-dot-matrix pointer-events-none absolute top-0 right-0 h-64 w-72 opacity-35 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]"
           />
 
-          {/* Lapisan redup lembut saat halaman berikutnya naik menutupi */}
-          <motion.div
+          {/* Lapisan redup lembut saat halaman berikutnya naik menutupi (dikendalikan GSAP ScrollTrigger) */}
+          <div
+            ref={veilRef}
             aria-hidden="true"
-            style={{ opacity: veilOpacity }}
+            style={{ opacity: 0 }}
             className="pointer-events-none absolute inset-0 z-20 bg-[#09090B]"
           />
 
@@ -462,7 +516,7 @@ function StickyBookSheet({ card, index, total, progress }: StickyBookSheetProps)
               </div>
 
               <div className="flex flex-col items-start lg:col-span-5 lg:items-end">
-                <DisciplineSchematic id={card.id} />
+                <DisciplineSchematic id={card.id} reducedMotion={reducedMotion} />
                 <span className="mt-3 text-xs text-[#71717A]">
                   {card.caption}
                 </span>
@@ -493,10 +547,38 @@ function StickyBookSheet({ card, index, total, progress }: StickyBookSheetProps)
 
 export function TechStackSticky() {
   const stackRef = useRef<HTMLDivElement | null>(null)
-  const { scrollYProgress } = useScroll({
-    target: stackRef,
-    offset: ['start start', 'end end'],
-  })
+  const veilRefs = useRef<(HTMLDivElement | null)[]>([])
+  const prefersReducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    const stack = stackRef.current
+    if (!stack || prefersReducedMotion) return
+
+    const total = STICKY_DISCIPLINES.length
+    const step = 1 / total
+
+    const trigger = ScrollTrigger.create({
+      trigger: stack,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: true,
+      onUpdate: (self) => {
+        const p = self.progress
+        for (let i = 0; i < total - 1; i += 1) {
+          const veil = veilRefs.current[i]
+          if (!veil) continue
+          const rangeStart = i * step
+          const rangeEnd = Math.min(1, (i + 1.15) * step)
+          const local = Math.max(0, Math.min(1, (p - rangeStart) / Math.max(0.001, rangeEnd - rangeStart)))
+          veil.style.opacity = (local * 0.36).toFixed(3)
+        }
+      },
+    })
+
+    return () => {
+      trigger.kill()
+    }
+  }, [prefersReducedMotion])
 
   return (
     <section
@@ -533,8 +615,10 @@ export function TechStackSticky() {
             key={card.id}
             card={card}
             index={index}
-            total={STICKY_DISCIPLINES.length}
-            progress={scrollYProgress}
+            reducedMotion={prefersReducedMotion}
+            veilRef={(el) => {
+              veilRefs.current[index] = el
+            }}
           />
         ))}
       </div>

@@ -1,10 +1,14 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 
 export function useSmoothScroll() {
   useEffect(() => {
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (reducedMotionQuery.matches) return
+    if (reducedMotionQuery.matches) {
+      ScrollTrigger.refresh()
+      return
+    }
 
     const lenis = new Lenis({
       duration: 1.12,
@@ -13,12 +17,20 @@ export function useSmoothScroll() {
       touchMultiplier: 1.5,
     })
 
-    let rafId = 0
-    const raf = (time: number) => {
-      lenis.raf(time)
-      rafId = window.requestAnimationFrame(raf)
+    // Sinkronkan setiap frame scroll Lenis langsung ke ScrollTrigger
+    lenis.on('scroll', ScrollTrigger.update)
+
+    // Jalankan Lenis pada satu detak ticker yang sama dengan GSAP agar bebas lag fase
+    const updateLenis = (time: number) => {
+      lenis.raf(time * 1000)
     }
-    rafId = window.requestAnimationFrame(raf)
+
+    gsap.ticker.add(updateLenis)
+    gsap.ticker.lagSmoothing(0)
+
+    void document.fonts.ready.then(() => {
+      ScrollTrigger.refresh()
+    })
 
     const handleAnchorClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null
@@ -39,7 +51,8 @@ export function useSmoothScroll() {
 
     return () => {
       document.removeEventListener('click', handleAnchorClick)
-      window.cancelAnimationFrame(rafId)
+      gsap.ticker.remove(updateLenis)
+      lenis.off('scroll', ScrollTrigger.update)
       lenis.destroy()
     }
   }, [])

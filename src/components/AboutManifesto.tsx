@@ -1,11 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'framer-motion'
 import { RotateCw } from 'lucide-react'
 import {
   ENGINEERING_PRINCIPLES,
@@ -14,6 +7,8 @@ import {
   PROFILE,
   type EngineeringPrinciple,
 } from '../data/portfolio'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap } from '../lib/gsap'
 
 interface WordCenter {
   readonly x: number
@@ -21,14 +16,6 @@ interface WordCenter {
 }
 
 const MAGNIFY_SCALE = 1.28
-
-const FLIP_SPRING = {
-  stiffness: 100,
-  damping: 20,
-  mass: 1,
-  restDelta: 0.02,
-  restSpeed: 0.02,
-} as const
 
 interface FlipPrincipleCardProps {
   readonly principle: EngineeringPrinciple
@@ -38,30 +25,65 @@ interface FlipPrincipleCardProps {
 function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps) {
   const [isFlipped, setIsFlipped] = useState(false)
   const lastPointerTypeRef = useRef<string>('mouse')
+  const card3dRef = useRef<HTMLDivElement | null>(null)
+  const frontRef = useRef<HTMLDivElement | null>(null)
+  const backRef = useRef<HTMLDivElement | null>(null)
+  const angleProxyRef = useRef<{ angle: number }>({ angle: 0 })
 
-  const targetAngle = useMotionValue(0)
-  const rotateY = useSpring(targetAngle, FLIP_SPRING)
+  const applyAngleVisuals = useCallback((angle: number) => {
+    const card3d = card3dRef.current
+    const front = frontRef.current
+    const back = backRef.current
+    if (!card3d || !front || !back) return
 
-  const frontOpacity = useTransform(rotateY, [0, 86, 90], [1, 1, 0])
-  const backOpacity = useTransform(rotateY, [90, 94, 180], [0, 1, 1])
-  const cardScale = useTransform(rotateY, [0, 90, 180], [1, 1.03, 1.01])
-  const cardY = useTransform(rotateY, [0, 90, 180], [0, -5, -2])
+    const midWeight = 1 - Math.abs(angle - 90) / 90
+    const openWeight = angle / 180
+    const scale = 1 + midWeight * 0.025 + openWeight * 0.01
+    const liftY = -(midWeight * 4 + openWeight * 2)
+
+    card3d.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateY(${angle.toFixed(2)}deg)`
+
+    const frontOpacity = angle <= 86 ? 1 : angle >= 90 ? 0 : (90 - angle) / 4
+    const backOpacity = angle <= 90 ? 0 : angle >= 94 ? 1 : (angle - 90) / 4
+
+    front.style.opacity = frontOpacity.toFixed(3)
+    back.style.opacity = backOpacity.toFixed(3)
+  }, [])
 
   const setFlipped = useCallback(
     (next: boolean) => {
       setIsFlipped(next)
-      if (!reducedMotion) {
-        targetAngle.set(next ? 180 : 0)
-      }
+      if (reducedMotion) return
+
+      gsap.to(angleProxyRef.current, {
+        angle: next ? 180 : 0,
+        duration: 0.72,
+        ease: 'power3.out',
+        overwrite: 'auto',
+        onUpdate: () => {
+          applyAngleVisuals(angleProxyRef.current.angle)
+        },
+      })
     },
-    [reducedMotion, targetAngle],
+    [applyAngleVisuals, reducedMotion],
   )
 
   useEffect(() => {
+    const proxy = angleProxyRef.current
     if (reducedMotion) {
-      targetAngle.jump(0)
+      gsap.killTweensOf(proxy)
+      proxy.angle = 0
+      if (card3dRef.current) {
+        card3dRef.current.style.transform = ''
+      }
+      return
     }
-  }, [reducedMotion, targetAngle])
+
+    applyAngleVisuals(proxy.angle)
+    return () => {
+      gsap.killTweensOf(proxy)
+    }
+  }, [applyAngleVisuals, reducedMotion])
 
   return (
     <div
@@ -99,15 +121,13 @@ function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps)
         className="absolute inset-0 z-20 cursor-pointer rounded-2xl bg-transparent"
       />
 
-      <motion.div
+      <div
+        ref={card3dRef}
         aria-hidden="true"
         style={
           reducedMotion
             ? undefined
             : {
-                rotateY,
-                scale: cardScale,
-                y: cardY,
                 transformStyle: 'preserve-3d',
                 WebkitTransformStyle: 'preserve-3d',
               }
@@ -115,7 +135,8 @@ function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps)
         className="pointer-events-none relative h-full w-full will-change-transform"
       >
         {/* Sisi Depan Kartu */}
-        <motion.div
+        <div
+          ref={frontRef}
           style={
             reducedMotion
               ? {
@@ -123,7 +144,7 @@ function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps)
                   transition: 'opacity 220ms ease',
                 }
               : {
-                  opacity: frontOpacity,
+                  opacity: 1,
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
                   transform: 'rotateY(0deg) translateZ(1px)',
@@ -141,10 +162,11 @@ function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps)
             <span>Arahkan kursor untuk detail</span>
             <RotateCw className="h-3.5 w-3.5 text-[#71717A]" strokeWidth={1.6} aria-hidden="true" />
           </div>
-        </motion.div>
+        </div>
 
         {/* Sisi Belakang Kartu (seragam #64DFDF dengan paduan Clash Display + Satoshi seperti referensi) */}
-        <motion.div
+        <div
+          ref={backRef}
           style={
             reducedMotion
               ? {
@@ -152,7 +174,7 @@ function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps)
                   transition: 'opacity 220ms ease',
                 }
               : {
-                  opacity: backOpacity,
+                  opacity: 0,
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
                   transform: 'rotateY(180deg) translateZ(1px)',
@@ -174,8 +196,8 @@ function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps)
               {principle.exampleNote}
             </p>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -189,7 +211,7 @@ export function AboutManifesto() {
   const wordCentersRef = useRef<WordCenter[]>([])
   const lensRadiusRef = useRef<number>(96)
 
-  const prefersReducedMotion = Boolean(useReducedMotion())
+  const prefersReducedMotion = useReducedMotion()
   const words = useMemo(() => MANIFESTO_TEXT.split(' '), [])
   const accentSet = useMemo(() => new Set<string>(MANIFESTO_ACCENT_WORDS), [])
 

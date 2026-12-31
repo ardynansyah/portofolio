@@ -1,55 +1,71 @@
 import { useEffect, useRef } from 'react'
 import {
-  animate,
-  motion,
-  useInView,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from 'framer-motion'
-import {
   ENGINEERING_METRICS,
   PROCESS_STEPS,
   type EngineeringMetric,
 } from '../data/portfolio'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 import { MaskedHeading } from './MaskedHeading'
 
 function AnimatedMetricCard({ metric }: { readonly metric: EngineeringMetric }) {
-  const ref = useRef<HTMLDivElement | null>(null)
+  const cardRef = useRef<HTMLDivElement | null>(null)
   const valueRef = useRef<HTMLSpanElement | null>(null)
-  const isInView = useInView(ref, { once: false, amount: 0.15 })
   const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
+    const card = cardRef.current
     const valueEl = valueRef.current
-    if (!valueEl) return
+    if (!card || !valueEl) return
 
     if (prefersReducedMotion) {
       valueEl.textContent = String(metric.value)
       return
     }
 
-    if (!isInView) {
+    const counter = { value: 0 }
+    let activeTween: gsap.core.Tween | null = null
+
+    const playCount = () => {
+      activeTween?.kill()
+      counter.value = 0
       valueEl.textContent = '0'
-      return
+      activeTween = gsap.to(counter, {
+        value: metric.value,
+        duration: 1.25,
+        ease: 'power3.out',
+        onUpdate: () => {
+          valueEl.textContent = String(Math.round(counter.value))
+        },
+      })
+    }
+
+    const resetCount = () => {
+      activeTween?.kill()
+      counter.value = 0
+      valueEl.textContent = '0'
     }
 
     valueEl.textContent = '0'
-    const controls = animate(0, metric.value, {
-      duration: 1.25,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (latest) => {
-        valueEl.textContent = String(Math.round(latest))
-      },
+
+    const trigger = ScrollTrigger.create({
+      trigger: card,
+      start: 'top 90%',
+      end: 'bottom 10%',
+      onEnter: playCount,
+      onEnterBack: playCount,
+      onLeave: resetCount,
+      onLeaveBack: resetCount,
     })
 
     return () => {
-      controls.stop()
+      activeTween?.kill()
+      trigger.kill()
     }
-  }, [isInView, metric.value, prefersReducedMotion])
+  }, [metric.value, prefersReducedMotion])
 
   return (
-    <div ref={ref} className="px-0 py-7 sm:px-6 sm:py-8 first:sm:pl-0 last:sm:pr-0">
+    <div ref={cardRef} className="px-0 py-7 sm:px-6 sm:py-8 first:sm:pl-0 last:sm:pr-0">
       <p
         aria-label={`${metric.value}${metric.suffix}`}
         className="font-display text-[clamp(2.6rem,5.2vw,4.6rem)] font-bold leading-none tracking-[-0.04em] tabular-nums text-[#FAFAFA]"
@@ -69,15 +85,40 @@ function AnimatedMetricCard({ metric }: { readonly metric: EngineeringMetric }) 
 
 export function ProcessMetrics() {
   const timelineRef = useRef<HTMLDivElement | null>(null)
-  const { scrollYProgress } = useScroll({
-    target: timelineRef,
-    offset: ['start 82%', 'end 52%'],
-  })
-  const smoothLine = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  })
+  const lineRef = useRef<HTMLDivElement | null>(null)
+  const prefersReducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    const timeline = timelineRef.current
+    const line = lineRef.current
+    if (!timeline || !line) return
+
+    if (prefersReducedMotion) {
+      gsap.set(line, { scaleX: 1, transformOrigin: 'left center' })
+      return
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        line,
+        { scaleX: 0, transformOrigin: 'left center' },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: timeline,
+            start: 'top 82%',
+            end: 'bottom 52%',
+            scrub: 0.35,
+          },
+        },
+      )
+    }, timeline)
+
+    return () => {
+      ctx.revert()
+    }
+  }, [prefersReducedMotion])
 
   return (
     <section
@@ -94,14 +135,14 @@ export function ProcessMetrics() {
           className="text-[clamp(2.2rem,5.2vw,4.4rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
         />
 
-        {/* Horizontal 3-Step Timeline terhubung garis progress berbasis scroll */}
+        {/* Horizontal 3-Step Timeline terhubung garis progress berbasis scroll GSAP ScrollTrigger */}
         <div ref={timelineRef} className="mt-16">
           {/* Track progress desktop */}
           <div className="relative mb-10 hidden h-4 items-center lg:flex" aria-hidden="true">
             <div className="h-[1px] w-full bg-[#27272A]" />
-            <motion.div
-              style={{ scaleX: smoothLine, originX: 0 }}
-              className="absolute inset-y-0 left-0 my-auto h-[2px] w-full bg-[#64DFDF] will-change-transform"
+            <div
+              ref={lineRef}
+              className="absolute inset-y-0 left-0 my-auto h-[2px] w-full origin-left bg-[#64DFDF] will-change-transform"
             />
             <span className="absolute left-0 h-2.5 w-2.5 rounded-full bg-[#64DFDF]" />
             <span className="absolute left-1/3 h-2.5 w-2.5 rounded-full border border-[#64DFDF] bg-[#09090B]" />
@@ -124,7 +165,7 @@ export function ProcessMetrics() {
           </div>
         </div>
 
-        {/* 4 Angka Metrik Count-Up bergaya editorial */}
+        {/* 4 Angka Metrik Count-Up berulang via GSAP ScrollTrigger */}
         <div className="mt-20 grid grid-cols-2 divide-y divide-[#27272A]/60 border-t border-[#27272A]/60 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           {ENGINEERING_METRICS.map((metric) => (
             <AnimatedMetricCard key={metric.label} metric={metric} />

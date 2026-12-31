@@ -1,5 +1,6 @@
-import { useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap } from '../lib/gsap'
 
 interface MaskedHeadingProps {
   readonly lines: readonly string[]
@@ -10,8 +11,6 @@ interface MaskedHeadingProps {
   readonly immediate?: boolean
 }
 
-const SWISS_EASE: readonly [number, number, number, number] = [0.22, 1, 0.36, 1]
-
 export function MaskedHeading({
   lines,
   as = 'h2',
@@ -21,9 +20,54 @@ export function MaskedHeading({
   immediate = false,
 }: MaskedHeadingProps) {
   const headingRef = useRef<HTMLHeadingElement | null>(null)
-  const isInView = useInView(headingRef, { once: true, amount: 0.08 })
+  const lineRefs = useRef<(HTMLSpanElement | null)[]>([])
   const prefersReducedMotion = useReducedMotion()
-  const shouldReveal = Boolean(immediate || prefersReducedMotion || isInView)
+
+  useEffect(() => {
+    const heading = headingRef.current
+    const targets = lineRefs.current.filter((el): el is HTMLSpanElement => el !== null)
+    if (!heading || targets.length === 0) return
+
+    if (prefersReducedMotion) {
+      gsap.set(targets, { yPercent: 0 })
+      return
+    }
+
+    const ctx = gsap.context(() => {
+      if (immediate) {
+        gsap.fromTo(
+          targets,
+          { yPercent: 108 },
+          {
+            yPercent: 0,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: 'power3.out',
+          },
+        )
+      } else {
+        gsap.fromTo(
+          targets,
+          { yPercent: 108 },
+          {
+            yPercent: 0,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: heading,
+              start: 'top 92%',
+              once: true,
+            },
+          },
+        )
+      }
+    }, heading)
+
+    return () => {
+      ctx.revert()
+    }
+  }, [immediate, lines, prefersReducedMotion])
 
   const Tag = as
 
@@ -33,19 +77,15 @@ export function MaskedHeading({
         const isLast = index === lines.length - 1
         return (
           <span key={`${line}-${index}`} className="block overflow-hidden pb-[0.06em]">
-            <motion.span
-              className="block will-change-transform"
-              initial={prefersReducedMotion ? { y: '0%' } : { y: '108%' }}
-              animate={shouldReveal ? { y: '0%' } : { y: '108%' }}
-              transition={{
-                duration: 0.65,
-                delay: index * 0.08,
-                ease: SWISS_EASE,
+            <span
+              ref={(el) => {
+                lineRefs.current[index] = el
               }}
+              className="block will-change-transform"
             >
               {line}
               {accentDot && isLast ? <span className="text-[#64DFDF]">.</span> : null}
-            </motion.span>
+            </span>
           </span>
         )
       })}

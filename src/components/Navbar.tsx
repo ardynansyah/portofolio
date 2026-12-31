@@ -1,15 +1,9 @@
-import { useRef, useState } from 'react'
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { NAV_ITEMS } from '../data/portfolio'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 
-const SILKY_EASE: readonly [number, number, number, number] = [0.16, 1, 0.3, 1]
 const HIDE_AFTER_Y = 80
 const HIDE_TRAVEL_PX = 18
 const SHOW_TRAVEL_PX = 12
@@ -18,80 +12,154 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isHidden, setIsHidden] = useState(false)
 
+  const headerRef = useRef<HTMLElement | null>(null)
+  const innerRef = useRef<HTMLDivElement | null>(null)
+  const progressWrapRef = useRef<HTMLDivElement | null>(null)
+  const progressBarRef = useRef<HTMLDivElement | null>(null)
+
   const lastScrollYRef = useRef<number>(0)
   const accumulatedDeltaRef = useRef<number>(0)
+  const isHiddenRef = useRef<boolean>(false)
+  const mobileMenuOpenRef = useRef<boolean>(false)
 
   const prefersReducedMotion = useReducedMotion()
-  const { scrollY, scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
-  })
 
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    const step = latest - lastScrollYRef.current
-    lastScrollYRef.current = latest
-
-    if (mobileMenuOpen || latest <= 48) {
+  useEffect(() => {
+    mobileMenuOpenRef.current = mobileMenuOpen
+    if (mobileMenuOpen) {
       accumulatedDeltaRef.current = 0
-      if (isHidden) setIsHidden(false)
-      return
+      isHiddenRef.current = false
     }
+  }, [mobileMenuOpen])
 
-    if (step === 0) return
+  // Progress bar scroll global + deteksi arah scroll terintegrasi GSAP ScrollTrigger
+  useEffect(() => {
+    const progressBar = progressBarRef.current
+    if (!progressBar) return
 
-    // Reset akumulasi saat arah scroll berbalik agar respons balik arah selalu presisi
-    if ((step > 0 && accumulatedDeltaRef.current < 0) || (step < 0 && accumulatedDeltaRef.current > 0)) {
-      accumulatedDeltaRef.current = step
-    } else {
-      accumulatedDeltaRef.current += step
+    gsap.set(progressBar, { scaleX: 0, transformOrigin: 'left center' })
+
+    const ctx = gsap.context(() => {
+      gsap.to(progressBar, {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: prefersReducedMotion ? false : 0.18,
+          onUpdate: (self) => {
+            const latest = self.scroll()
+            const step = latest - lastScrollYRef.current
+            lastScrollYRef.current = latest
+
+            if (mobileMenuOpenRef.current || latest <= 48) {
+              accumulatedDeltaRef.current = 0
+              if (isHiddenRef.current) {
+                isHiddenRef.current = false
+                setIsHidden(false)
+              }
+              return
+            }
+
+            if (step === 0) return
+
+            if (
+              (step > 0 && accumulatedDeltaRef.current < 0) ||
+              (step < 0 && accumulatedDeltaRef.current > 0)
+            ) {
+              accumulatedDeltaRef.current = step
+            } else {
+              accumulatedDeltaRef.current += step
+            }
+
+            if (accumulatedDeltaRef.current >= HIDE_TRAVEL_PX && latest > HIDE_AFTER_Y) {
+              accumulatedDeltaRef.current = 0
+              if (!isHiddenRef.current) {
+                isHiddenRef.current = true
+                setIsHidden(true)
+              }
+            } else if (accumulatedDeltaRef.current <= -SHOW_TRAVEL_PX) {
+              accumulatedDeltaRef.current = 0
+              if (isHiddenRef.current) {
+                isHiddenRef.current = false
+                setIsHidden(false)
+              }
+            }
+          },
+        },
+      })
+    })
+
+    return () => {
+      ctx.revert()
     }
+  }, [prefersReducedMotion])
 
-    if (accumulatedDeltaRef.current >= HIDE_TRAVEL_PX && latest > HIDE_AFTER_Y) {
-      accumulatedDeltaRef.current = 0
-      if (!isHidden) setIsHidden(true)
-    } else if (accumulatedDeltaRef.current <= -SHOW_TRAVEL_PX) {
-      accumulatedDeltaRef.current = 0
-      if (isHidden) setIsHidden(false)
-    }
-  })
+  const hiddenState = isHidden && !mobileMenuOpen
+
+  // Transisi GSAP halus untuk auto-hide navbar & posisi garis progress
+  useEffect(() => {
+    const header = headerRef.current
+    const inner = innerRef.current
+    const progressWrap = progressWrapRef.current
+    if (!header || !inner || !progressWrap) return
+
+    const durY = prefersReducedMotion ? 0 : hiddenState ? 0.55 : 0.45
+    const durOpacity = prefersReducedMotion ? 0 : hiddenState ? 0.4 : 0.35
+
+    gsap.to(header, {
+      yPercent: hiddenState ? -100 : 0,
+      duration: durY,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    })
+    gsap.to(header, {
+      opacity: hiddenState ? 0 : 1,
+      duration: durOpacity,
+      ease: 'power3.out',
+      overwrite: false,
+    })
+    gsap.to(inner, {
+      y: hiddenState ? -6 : 0,
+      duration: prefersReducedMotion ? 0 : hiddenState ? 0.45 : 0.42,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    })
+    gsap.to(progressWrap, {
+      y: hiddenState ? 0 : 63,
+      duration: durY,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    })
+  }, [hiddenState, prefersReducedMotion])
+
+  // Pastikan ScrollTrigger disegarkan setelah mount awal
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh()
+    }, 120)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   const handleMobileLinkClick = () => {
     setMobileMenuOpen(false)
   }
 
-  const hiddenState = isHidden && !mobileMenuOpen
-
   return (
     <>
-      <motion.header
-        initial={false}
-        animate={{
-          y: hiddenState ? '-100%' : '0%',
-          opacity: hiddenState ? 0 : 1,
+      <header
+        ref={headerRef}
+        onFocus={() => {
+          isHiddenRef.current = false
+          setIsHidden(false)
         }}
-        transition={
-          prefersReducedMotion
-            ? { duration: 0 }
-            : {
-                y: { duration: hiddenState ? 0.55 : 0.45, ease: SILKY_EASE },
-                opacity: { duration: hiddenState ? 0.4 : 0.35, ease: SILKY_EASE },
-              }
-        }
-        onFocus={() => setIsHidden(false)}
         className={`sticky top-0 z-40 border-b border-[#27272A]/60 bg-[#09090B]/90 backdrop-blur-sm will-change-[transform,opacity] ${
           hiddenState ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
       >
-        <motion.div
-          initial={false}
-          animate={{ y: hiddenState ? -6 : 0 }}
-          transition={
-            prefersReducedMotion
-              ? { duration: 0 }
-              : { duration: hiddenState ? 0.45 : 0.42, ease: SILKY_EASE }
-          }
+        <div
+          ref={innerRef}
           className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-5 sm:px-8 lg:px-12"
         >
           {/* Kiri: Logo wordmark tipografis minimalis tanpa ikon */}
@@ -135,6 +203,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => {
+                isHiddenRef.current = false
                 setIsHidden(false)
                 setMobileMenuOpen((prev) => !prev)
               }}
@@ -150,7 +219,7 @@ export function Navbar() {
               )}
             </button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Menu drawer mobile */}
         {mobileMenuOpen && (
@@ -183,25 +252,20 @@ export function Navbar() {
             </a>
           </nav>
         )}
-      </motion.header>
+      </header>
 
       {/* Garis progress scroll: ikut tepi bawah navbar saat tampil, tetap menempel di atas layar saat navbar sembunyi */}
-      <motion.div
+      <div
+        ref={progressWrapRef}
         aria-hidden="true"
-        initial={false}
-        animate={{ y: hiddenState ? 0 : 63 }}
-        transition={
-          prefersReducedMotion
-            ? { duration: 0 }
-            : { duration: hiddenState ? 0.55 : 0.45, ease: SILKY_EASE }
-        }
+        style={{ transform: 'translate3d(0, 63px, 0)' }}
         className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] will-change-transform"
       >
-        <motion.div
-          style={{ scaleX, originX: 0 }}
+        <div
+          ref={progressBarRef}
           className="h-full w-full bg-[#64DFDF] will-change-transform"
         />
-      </motion.div>
+      </div>
     </>
   )
 }

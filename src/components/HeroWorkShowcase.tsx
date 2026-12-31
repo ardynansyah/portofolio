@@ -5,9 +5,9 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { PROFILE, PROJECTS, type Project, type ProjectId } from '../data/portfolio'
+import { gsap } from '../lib/gsap'
 import { KineticMarquee } from './KineticMarquee'
 import { MaskedHeading } from './MaskedHeading'
 import { ProjectPreviewMockup } from './ProjectPreviewMockup'
@@ -52,7 +52,6 @@ interface DragOrbitState {
   manualOffset: number
 }
 
-const SWISS_EASE: readonly [number, number, number, number] = [0.22, 1, 0.36, 1]
 const DESKTOP_FLIGHT_BREAKPOINT = 1024
 
 const INNER_ORBIT_SPEED = 0.34
@@ -89,6 +88,8 @@ export function HeroWorkShowcase({
 }: HeroWorkShowcaseProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const heroCopyRef = useRef<HTMLDivElement | null>(null)
+  const heroBioRef = useRef<HTMLParagraphElement | null>(null)
+  const heroCtaRef = useRef<HTMLDivElement | null>(null)
   const heroStageRef = useRef<HTMLDivElement | null>(null)
   const orbitDecorRef = useRef<HTMLDivElement | null>(null)
 
@@ -203,6 +204,38 @@ export function HeroWorkShowcase({
     hoveredItemRef.current = hoveredItem
   }, [hoveredItem])
 
+  // Animasi masuk bio & tombol Hero dengan GSAP
+  useEffect(() => {
+    const targets = [heroBioRef.current, heroCtaRef.current].filter(
+      (el): el is HTMLParagraphElement | HTMLDivElement => el !== null,
+    )
+    if (targets.length === 0) return
+
+    if (viewportMode.reducedMotion) {
+      gsap.set(targets, { opacity: 1, y: 0 })
+      return
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        targets,
+        { opacity: 0, y: 12 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.48,
+          delay: 0.14,
+          stagger: 0.08,
+          ease: 'power3.out',
+        },
+      )
+    }, heroCopyRef.current ?? undefined)
+
+    return () => {
+      ctx.revert()
+    }
+  }, [viewportMode.reducedMotion])
+
   useEffect(() => {
     measureGeometry()
     const resizeObserver = new ResizeObserver(() => {
@@ -231,8 +264,6 @@ export function HeroWorkShowcase({
       }
     }
 
-    let rafId = 0
-    let lastTime = performance.now()
     let elapsed = 0
     let innerAngle = 0.42
     let outerAngle = 0.9
@@ -243,9 +274,9 @@ export function HeroWorkShowcase({
     const hoverLifts = PROJECTS.map(() => 0)
     const landedFlags = PROJECTS.map(() => false)
 
-    const renderLoop = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
-      lastTime = now
+    // Jalankan orbit & terbang kartu pada gsap.ticker agar 100% sinkron satu frame dengan Lenis
+    const renderLoop = (_time: number, deltaTimeMs: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, deltaTimeMs / 1000))
       elapsed += dt
 
       const { start, end } = flightRangeRef.current
@@ -257,7 +288,6 @@ export function HeroWorkShowcase({
         smoothP = rawP
         initializedScroll = true
       } else if (flightEnabled) {
-        // Exponential smoothing bebas frame-rate (60Hz/120Hz) untuk meredam loncatan piksel scrollY saat scroll pelan
         const followFactor = 1 - Math.exp(-15 * dt)
         const deltaP = rawP - smoothP
         if (Math.abs(deltaP) < 0.00015) {
@@ -269,9 +299,7 @@ export function HeroWorkShowcase({
         smoothP = 0
       }
 
-      // Hemat CPU/GPU penuh ketika seluruh kartu sudah mendarat tenang dan user berada di bawah #karya
       if (flightEnabled && allLandedSettled && rawP >= 0.9998 && smoothP >= 0.9998) {
-        rafId = window.requestAnimationFrame(renderLoop)
         return
       }
       allLandedSettled = false
@@ -486,14 +514,12 @@ export function HeroWorkShowcase({
       if (everyCardLanded && rawP >= 0.9998 && smoothP >= 0.9998) {
         allLandedSettled = true
       }
-
-      rafId = window.requestAnimationFrame(renderLoop)
     }
 
-    rafId = window.requestAnimationFrame(renderLoop)
+    gsap.ticker.add(renderLoop)
 
     return () => {
-      window.cancelAnimationFrame(rafId)
+      gsap.ticker.remove(renderLoop)
       resizeObserver.disconnect()
       window.removeEventListener('resize', measureGeometry)
     }
@@ -586,21 +612,17 @@ export function HeroWorkShowcase({
                 className="text-[clamp(2.55rem,8vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA] lg:text-[clamp(3.6rem,5.2vw,5.4rem)]"
               />
 
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.14, ease: SWISS_EASE }}
+              <p
+                ref={heroBioRef}
                 className="mt-6 max-w-[48ch] text-base leading-[1.65] text-[#A1A1AA] sm:text-lg"
               >
                 <span className="font-medium text-[#FAFAFA]">{PROFILE.role}</span> di Jakarta.
                 Membangun aplikasi web dengan React, TypeScript, Tailwind CSS, dan API browser
                 seperti WebRTC, Web Audio, serta HTML5 Canvas.
-              </motion.p>
+              </p>
 
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.22, ease: SWISS_EASE }}
+              <div
+                ref={heroCtaRef}
                 className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
               >
                 <a
@@ -626,7 +648,7 @@ export function HeroWorkShowcase({
                     aria-hidden="true"
                   />
                 </a>
-              </motion.div>
+              </div>
             </div>
 
             {/* Kolom Kanan (6 kolom): Stage Tangan Menengadah + Cincin Orbit + Tech Stack Badges */}

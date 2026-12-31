@@ -230,13 +230,13 @@ export const STICKY_DISCIPLINES: readonly StickyDisciplineCard[] = [
     kicker: 'Layout responsif dan animasi',
     title: 'Styling & Motion',
     description:
-      'Menyusun layout responsif dari layar 320px hingga desktop dengan Tailwind CSS, serta transisi Framer Motion yang hanya menganimasikan transform dan opacity.',
+      'Menyusun layout responsif dari layar 320px hingga desktop dengan Tailwind CSS, serta animasi scroll GSAP dan Lenis yang hanya menganimasikan transform dan opacity.',
     icons: [
       { name: 'Tailwind CSS', iconSrc: '/icons/tech/tailwindcss.svg' },
       { name: 'Framer Motion', iconSrc: '/icons/tech/framer.svg' },
       { name: 'CSS3', iconSrc: '/icons/tech/css3.svg' },
     ],
-    caption: 'Tailwind CSS · Framer Motion · reduced-motion',
+    caption: 'Tailwind CSS · GSAP · Lenis · reduced-motion',
   },
   {
     id: 'browser-apis',

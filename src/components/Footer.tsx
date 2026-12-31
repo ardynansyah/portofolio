@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react'
 import { NAV_ITEMS, PROFILE, SOCIAL_LINKS } from '../data/portfolio'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap } from '../lib/gsap'
 import { MaskedHeading } from './MaskedHeading'
 
 function formatJakartaTime(date: Date): string {
@@ -16,16 +17,43 @@ function formatJakartaTime(date: Date): string {
 
 export function Footer() {
   const footerRef = useRef<HTMLElement | null>(null)
+  const wordmarkRef = useRef<HTMLParagraphElement | null>(null)
   const [copied, setCopied] = useState(false)
   const [jakartaTime, setJakartaTime] = useState<string>(() => formatJakartaTime(new Date()))
-  const prefersReducedMotion = Boolean(useReducedMotion())
+  const prefersReducedMotion = useReducedMotion()
 
-  const { scrollYProgress } = useScroll({
-    target: footerRef,
-    offset: ['start end', 'end end'],
-  })
-  const wordmarkY = useTransform(scrollYProgress, [0.15, 0.72], ['18%', '0%'])
-  const wordmarkOpacity = useTransform(scrollYProgress, [0.12, 0.68], [0.45, 1])
+  useEffect(() => {
+    const footer = footerRef.current
+    const wordmark = wordmarkRef.current
+    if (!footer || !wordmark) return
+
+    if (prefersReducedMotion) {
+      gsap.set(wordmark, { yPercent: 0, opacity: 1 })
+      return
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        wordmark,
+        { yPercent: 18, opacity: 0.45 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: footer,
+            start: 'top bottom',
+            end: 'bottom 95%',
+            scrub: 0.3,
+          },
+        },
+      )
+    }, footer)
+
+    return () => {
+      ctx.revert()
+    }
+  }, [prefersReducedMotion])
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -191,19 +219,12 @@ export function Footer() {
           aria-hidden="true"
           className="mt-16 overflow-hidden pt-2 select-none sm:mt-20 lg:mt-24"
         >
-          <motion.p
-            style={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    y: wordmarkY,
-                    opacity: wordmarkOpacity,
-                  }
-            }
+          <p
+            ref={wordmarkRef}
             className="font-display pb-[0.14em] text-center text-[clamp(2.35rem,12.1vw,10.8rem)] font-bold leading-[0.96] tracking-[-0.045em] whitespace-nowrap text-[#FAFAFA] will-change-transform"
           >
             ardynansyah<span className="text-[#64DFDF]">.</span>
-          </motion.p>
+          </p>
         </div>
 
         {/* Bar bawah tipis: Hak cipta, jam lokal Jakarta & tombol kembali ke atas */}

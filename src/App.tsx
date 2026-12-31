@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { MotionConfig } from 'framer-motion'
 import { AboutManifesto } from './components/AboutManifesto'
 import { AwardsTurntable } from './components/AwardsTurntable'
 import { Footer } from './components/Footer'
@@ -48,37 +47,35 @@ export function App() {
   }, [])
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-dvh bg-[#09090B] text-[#FAFAFA]">
-        <a
-          href="#konten-utama"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-[#64DFDF] focus:bg-[#09090B] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-[#FAFAFA]"
-        >
-          Lewati ke konten utama
-        </a>
+    <div className="relative min-h-dvh bg-[#09090B] text-[#FAFAFA]">
+      <a
+        href="#konten-utama"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-[#64DFDF] focus:bg-[#09090B] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-[#FAFAFA]"
+      >
+        Lewati ke konten utama
+      </a>
 
-        {/* Background HTML5 Canvas: Chaos Particles -> Ordered Dot Matrix (CLARITY 000% -> 100%) */}
-        <ParticleCanvas />
+      {/* Background HTML5 Canvas: Ombak Air 3D Interaktif */}
+      <ParticleCanvas />
 
-        {/* Lapisan konten utama */}
-        <div className="relative z-10 flex min-h-dvh flex-col">
-          <Navbar />
+      {/* Lapisan konten utama */}
+      <div className="relative z-10 flex min-h-dvh flex-col">
+        <Navbar />
 
-          <main id="konten-utama" className="flex-1">
-            <HeroWorkShowcase
-              highlightedProjectId={highlightedProjectId}
-              onSelectProject={handleSelectProject}
-            />
-            <TechStackSticky />
-            <ProcessMetrics />
-            <AwardsTurntable />
-            <AboutManifesto />
-          </main>
+        <main id="konten-utama" className="flex-1">
+          <HeroWorkShowcase
+            highlightedProjectId={highlightedProjectId}
+            onSelectProject={handleSelectProject}
+          />
+          <TechStackSticky />
+          <ProcessMetrics />
+          <AwardsTurntable />
+          <AboutManifesto />
+        </main>
 
-          <Footer />
-        </div>
+        <Footer />
       </div>
-    </MotionConfig>
+    </div>
   )
 }
 

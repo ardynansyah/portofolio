@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Award, ChevronLeft, ChevronRight } from 'lucide-react'
 import { AWARD_CERTIFICATES, PROFILE, type AwardCertificate } from '../data/portfolio'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 import { MaskedHeading } from './MaskedHeading'
 
 const DESKTOP_BREAKPOINT = 1024
 const SLOT_ANGLE_STEP_DEG = 46
-const SWISS_EASE: readonly [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 function clamp(value: number, min: number, max: number): number {
   return value < min ? min : value > max ? max : value
@@ -121,9 +121,11 @@ export function AwardsTurntable() {
   const sectionRef = useRef<HTMLElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const discWrapRef = useRef<HTMLDivElement | null>(null)
+  const detailRef = useRef<HTMLDivElement | null>(null)
+  const mobileCardRef = useRef<HTMLDivElement | null>(null)
   const cardSlotRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  const prefersReducedMotion = Boolean(useReducedMotion())
+  const prefersReducedMotion = useReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
   const activeIndexRef = useRef(0)
 
@@ -141,6 +143,25 @@ export function AwardsTurntable() {
     window.addEventListener('resize', handleResize, { passive: true })
     return () => window.removeEventListener('resize', handleResize)
   }, [])
+
+  // Transisi GSAP halus saat detail sertifikat aktif atau kartu mobile berganti
+  useEffect(() => {
+    if (prefersReducedMotion) return
+    if (detailRef.current) {
+      gsap.fromTo(
+        detailRef.current,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out', overwrite: 'auto' },
+      )
+    }
+    if (!scrollDriven && mobileCardRef.current) {
+      gsap.fromTo(
+        mobileCardRef.current,
+        { opacity: 0, rotate: -4, y: 10 },
+        { opacity: 1, rotate: 0, y: 0, duration: 0.36, ease: 'power3.out', overwrite: 'auto' },
+      )
+    }
+  }, [activeIndex, prefersReducedMotion, scrollDriven])
 
   const scrollToCertificate = useCallback(
     (targetIdx: number) => {
@@ -165,30 +186,21 @@ export function AwardsTurntable() {
     [count, scrollDriven],
   )
 
+  // Rotasi meja putar setengah lingkaran dikendalikan penuh oleh GSAP ScrollTrigger + scrub
   useEffect(() => {
     if (!scrollDriven) return
+    const section = sectionRef.current
+    const stage = stageRef.current
+    if (!section || !stage) return
 
-    let rafId = 0
-    let currentFloat = activeIndexRef.current
-    let targetFloat = currentFloat
     let stageW = 760
     let stageH = 900
+    const proxy = { floatIdx: activeIndexRef.current }
 
     const measureStage = () => {
-      const stage = stageRef.current
-      if (!stage) return
       const rect = stage.getBoundingClientRect()
       stageW = rect.width
       stageH = rect.height
-    }
-
-    const computeScrollTarget = () => {
-      const section = sectionRef.current
-      if (!section) return 0
-      const rect = section.getBoundingClientRect()
-      const scrollable = Math.max(1, rect.height - window.innerHeight)
-      const progress = clamp(-rect.top / scrollable, 0, 1)
-      return progress * (count - 1)
     }
 
     const applyPositions = (floatIdx: number) => {
@@ -217,7 +229,6 @@ export function AwardsTurntable() {
         if (!el) continue
 
         const rel = i - floatIdx
-        // Sudut 180 derajat = tepat di sisi kiri setengah lingkaran (posisi aktif menghadap pembaca)
         const angleDeg = 180 - rel * SLOT_ANGLE_STEP_DEG
         const angleRad = (angleDeg * Math.PI) / 180
 
@@ -236,63 +247,51 @@ export function AwardsTurntable() {
         el.style.zIndex = String(Math.round(32 - dist * 8))
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${tiltDeg.toFixed(2)}deg) scale(${scale.toFixed(4)})`
       }
-    }
 
-    const tick = () => {
-      rafId = 0
-      targetFloat = computeScrollTarget()
-
-      const diff = targetFloat - currentFloat
-      if (Math.abs(diff) < 0.0015) {
-        currentFloat = targetFloat
-      } else {
-        currentFloat += diff * 0.14
-      }
-
-      applyPositions(currentFloat)
-
-      const nearest = clamp(Math.round(currentFloat), 0, count - 1)
+      const nearest = clamp(Math.round(floatIdx), 0, count - 1)
       if (nearest !== activeIndexRef.current) {
         activeIndexRef.current = nearest
         setActiveIndex(nearest)
       }
-
-      if (Math.abs(targetFloat - currentFloat) >= 0.0015) {
-        rafId = window.requestAnimationFrame(tick)
-      }
-    }
-
-    const scheduleTick = () => {
-      if (rafId === 0) {
-        rafId = window.requestAnimationFrame(tick)
-      }
-    }
-
-    const handleResize = () => {
-      measureStage()
-      currentFloat = computeScrollTarget()
-      applyPositions(currentFloat)
-      scheduleTick()
     }
 
     measureStage()
-    currentFloat = computeScrollTarget()
-    applyPositions(currentFloat)
+    applyPositions(proxy.floatIdx)
 
-    const resizeObserver = new ResizeObserver(handleResize)
-    if (stageRef.current) {
-      resizeObserver.observe(stageRef.current)
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        proxy,
+        { floatIdx: 0 },
+        {
+          floatIdx: count - 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+          },
+          onUpdate: () => {
+            applyPositions(proxy.floatIdx)
+          },
+        },
+      )
+    }, section)
+
+    const handleResize = () => {
+      measureStage()
+      applyPositions(proxy.floatIdx)
+      ScrollTrigger.refresh()
     }
 
-    window.addEventListener('scroll', scheduleTick, { passive: true })
+    const resizeObserver = new ResizeObserver(handleResize)
+    resizeObserver.observe(stage)
     window.addEventListener('resize', handleResize, { passive: true })
 
     return () => {
-      if (rafId !== 0) {
-        window.cancelAnimationFrame(rafId)
-      }
+      ctx.revert()
       resizeObserver.disconnect()
-      window.removeEventListener('scroll', scheduleTick)
       window.removeEventListener('resize', handleResize)
     }
   }, [count, scrollDriven])
@@ -363,42 +362,34 @@ export function AwardsTurntable() {
                 : 'Pilih nomor atau tombol panah untuk memutar daftar sertifikat lomba.'}
             </p>
 
-            {/* Detail Sertifikat Aktif (sinkron dengan rotasi meja) */}
+            {/* Detail Sertifikat Aktif (sinkron dengan rotasi meja GSAP ScrollTrigger) */}
             <div className="mt-8 min-h-[196px] border-t border-[#27272A]/70 pt-6">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeCert.id}
-                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: SWISS_EASE }}
-                >
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                    <span className="font-medium text-[#64DFDF]">{activeCert.placement}</span>
-                    <span className="text-[#3F3F46]" aria-hidden="true">
-                      &middot;
+              <div ref={detailRef}>
+                <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                  <span className="font-medium text-[#64DFDF]">{activeCert.placement}</span>
+                  <span className="text-[#3F3F46]" aria-hidden="true">
+                    &middot;
+                  </span>
+                  <span className="tabular-nums text-[#A1A1AA]">{activeCert.year}</span>
+                  {activeCert.isDummy && (
+                    <span className="rounded border border-[#27272A] bg-[#121215] px-2 py-0.5 text-[11px] text-[#71717A]">
+                      Dummy
                     </span>
-                    <span className="tabular-nums text-[#A1A1AA]">{activeCert.year}</span>
-                    {activeCert.isDummy && (
-                      <span className="rounded border border-[#27272A] bg-[#121215] px-2 py-0.5 text-[11px] text-[#71717A]">
-                        Dummy
-                      </span>
-                    )}
-                  </div>
+                  )}
+                </div>
 
-                  <h3 className="font-display mt-3 text-2xl font-bold leading-[1.05] tracking-[-0.03em] text-[#FAFAFA] sm:text-3xl">
-                    {activeCert.competition}
-                  </h3>
+                <h3 className="font-display mt-3 text-2xl font-bold leading-[1.05] tracking-[-0.03em] text-[#FAFAFA] sm:text-3xl">
+                  {activeCert.competition}
+                </h3>
 
-                  <p className="mt-1.5 text-xs font-medium text-[#A1A1AA]">
-                    {activeCert.organizer} &middot; {activeCert.category}
-                  </p>
+                <p className="mt-1.5 text-xs font-medium text-[#A1A1AA]">
+                  {activeCert.organizer} &middot; {activeCert.category}
+                </p>
 
-                  <p className="mt-4 max-w-[44ch] text-sm leading-[1.65] text-[#A1A1AA]">
-                    {activeCert.summary}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
+                <p className="mt-4 max-w-[44ch] text-sm leading-[1.65] text-[#A1A1AA]">
+                  {activeCert.summary}
+                </p>
+              </div>
             </div>
 
             {/* Kontrol Putar Manual + Indikator Slot */}
@@ -455,18 +446,8 @@ export function AwardsTurntable() {
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 -right-24 h-72 w-72 -translate-y-1/2 rounded-full border border-[#27272A] bg-[#121215]"
               />
-              <div className="relative z-10 mx-auto max-w-[420px]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`mobile-${activeCert.id}`}
-                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, rotate: -6, y: 12 }}
-                    animate={{ opacity: 1, rotate: 0, y: 0 }}
-                    exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, rotate: 6, y: -12 }}
-                    transition={{ duration: 0.32, ease: SWISS_EASE }}
-                  >
-                    <CertificateVisualCard certificate={activeCert} isActive />
-                  </motion.div>
-                </AnimatePresence>
+              <div ref={mobileCardRef} className="relative z-10 mx-auto max-w-[420px]">
+                <CertificateVisualCard certificate={activeCert} isActive />
               </div>
             </div>
           )}

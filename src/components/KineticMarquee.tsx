@@ -1,14 +1,6 @@
-import { useRef } from 'react'
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-} from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 
 interface MarqueeSegment {
   readonly text: string
@@ -56,35 +48,52 @@ function MarqueeTrack() {
 
 export function KineticMarquee() {
   const prefersReducedMotion = useReducedMotion()
-  const baseX = useMotionValue(0)
-  const directionFactor = useRef<number>(-1)
+  const trackRef = useRef<HTMLDivElement | null>(null)
 
-  const { scrollY } = useScroll()
-  const scrollVelocity = useVelocity(scrollY)
-  const smoothVelocity = useSpring(scrollVelocity, {
-    damping: 50,
-    stiffness: 360,
-  })
-  const velocityFactor = useTransform(smoothVelocity, [-2400, 0, 2400], [-3.2, 0, 3.2], {
-    clamp: true,
-  })
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track || prefersReducedMotion) return
 
-  useAnimationFrame((_, delta) => {
-    if (prefersReducedMotion) return
+    let baseX = 0
+    let direction = -1
+    let smoothVelocity = 0
+    let targetVelocity = 0
 
-    const dt = Math.min(delta, 50) / 1000
-    const v = velocityFactor.get()
-    if (v < -0.15) directionFactor.current = 1
-    else if (v > 0.15) directionFactor.current = -1
+    const setXPercent = gsap.quickSetter(track, 'xPercent')
 
-    const moveBy = directionFactor.current * (3.6 + Math.abs(v) * 4.5) * dt
-    let next = baseX.get() + moveBy
-    if (next <= -50) next += 50
-    if (next > 0) next -= 50
-    baseX.set(next)
-  })
+    const velocityTrigger = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (self) => {
+        const rawVel = self.getVelocity()
+        targetVelocity = Math.max(-3.2, Math.min(3.2, rawVel / 750))
+      },
+    })
 
-  const xPercent = useTransform(baseX, (val) => `${val.toFixed(3)}%`)
+    const onTick = (_time: number, deltaTimeMs: number) => {
+      const dt = Math.min(deltaTimeMs, 50) / 1000
+      // Decay lembut kecepatan scroll kembali ke 0 saat user berhenti menggulir
+      targetVelocity *= Math.exp(-8 * dt)
+      smoothVelocity += (targetVelocity - smoothVelocity) * (1 - Math.exp(-12 * dt))
+
+      if (smoothVelocity < -0.15) direction = 1
+      else if (smoothVelocity > 0.15) direction = -1
+
+      const moveBy = direction * (3.6 + Math.abs(smoothVelocity) * 4.5) * dt
+      baseX += moveBy
+      if (baseX <= -50) baseX += 50
+      if (baseX > 0) baseX -= 50
+
+      setXPercent(baseX)
+    }
+
+    gsap.ticker.add(onTick)
+
+    return () => {
+      gsap.ticker.remove(onTick)
+      velocityTrigger.kill()
+    }
+  }, [prefersReducedMotion])
 
   return (
     <div
@@ -96,10 +105,10 @@ export function KineticMarquee() {
           <MarqueeTrack />
         </div>
       ) : (
-        <motion.div style={{ x: xPercent }} className="flex w-max will-change-transform">
+        <div ref={trackRef} className="flex w-max will-change-transform">
           <MarqueeTrack />
           <MarqueeTrack />
-        </motion.div>
+        </div>
       )}
     </div>
   )

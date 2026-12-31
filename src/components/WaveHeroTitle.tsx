@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { gsap } from '../lib/gsap'
 
 interface WaveHeroTitleProps {
   readonly id?: string
@@ -29,7 +30,6 @@ interface TextRipple {
   readonly bornAt: number
 }
 
-const SWISS_EASE: readonly [number, number, number, number] = [0.22, 1, 0.36, 1]
 const RIPPLE_DURATION_SEC = 0.72
 const RIPPLE_SPEED_CHARS = 12.5
 const MAX_TEXT_RIPPLES = 5
@@ -46,8 +46,9 @@ export function WaveHeroTitle({
   accentDot = false,
   className = '',
 }: WaveHeroTitleProps) {
-  const prefersReducedMotion = Boolean(useReducedMotion())
+  const prefersReducedMotion = useReducedMotion()
   const headingRef = useRef<HTMLHeadingElement | null>(null)
+  const entranceRefs = useRef<(HTMLSpanElement | null)[]>([])
   const charRefs = useRef<(HTMLSpanElement | null)[]>([])
   const centersRef = useRef<CharCenter[]>([])
 
@@ -263,6 +264,24 @@ export function WaveHeroTitle({
   useEffect(() => {
     if (prefersReducedMotion) return
 
+    const heading = headingRef.current
+    const entranceEls = entranceRefs.current.filter((el): el is HTMLSpanElement => el !== null)
+    const ctx = gsap.context(() => {
+      if (entranceEls.length > 0) {
+        gsap.fromTo(
+          entranceEls,
+          { yPercent: 118, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.62,
+            stagger: 0.026,
+            ease: 'power3.out',
+          },
+        )
+      }
+    }, heading ?? undefined)
+
     const handleResize = () => {
       if (pointerRef.current.active) {
         measureCharCenters()
@@ -272,6 +291,7 @@ export function WaveHeroTitle({
     window.addEventListener('resize', handleResize, { passive: true })
     const animState = animRef.current
     return () => {
+      ctx.revert()
       window.removeEventListener('resize', handleResize)
       if (animState.rafId !== 0) {
         window.cancelAnimationFrame(animState.rafId)
@@ -385,14 +405,10 @@ export function WaveHeroTitle({
             }
 
             return (
-              <motion.span
+              <span
                 key={`char-${token.globalIndex}`}
-                initial={{ y: '118%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{
-                  duration: 0.62,
-                  delay: token.globalIndex * 0.026 + token.lineIndex * 0.05,
-                  ease: SWISS_EASE,
+                ref={(el) => {
+                  entranceRefs.current[token.globalIndex] = el
                 }}
                 className="inline-block will-change-transform"
               >
@@ -406,7 +422,7 @@ export function WaveHeroTitle({
                 >
                   {token.char}
                 </span>
-              </motion.span>
+              </span>
             )
           })}
         </span>
