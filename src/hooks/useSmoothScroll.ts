@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
 import { gsap, ScrollTrigger } from '../lib/gsap'
+import { useReducedMotion } from './useReducedMotion'
 
 export function useSmoothScroll() {
+  const prefersReducedMotion = useReducedMotion()
+
   useEffect(() => {
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (reducedMotionQuery.matches) {
+    if (prefersReducedMotion) {
       ScrollTrigger.refresh()
       return
     }
@@ -55,5 +57,5 @@ export function useSmoothScroll() {
       lenis.off('scroll', ScrollTrigger.update)
       lenis.destroy()
     }
-  }, [])
+  }, [prefersReducedMotion])
 }

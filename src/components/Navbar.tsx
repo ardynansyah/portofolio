@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { NAV_ITEMS } from '../data/portfolio'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { gsap, ScrollTrigger } from '../lib/gsap'
+import { gsap } from '../lib/gsap'
 
 const HIDE_AFTER_Y = 80
 const HIDE_TRAVEL_PX = 18
@@ -133,14 +133,6 @@ export function Navbar() {
       overwrite: 'auto',
     })
   }, [hiddenState, prefersReducedMotion])
-
-  // Pastikan ScrollTrigger disegarkan setelah mount awal
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      ScrollTrigger.refresh()
-    }, 120)
-    return () => window.clearTimeout(timer)
-  }, [])
 
   const handleMobileLinkClick = () => {
     setMobileMenuOpen(false)

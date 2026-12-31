@@ -7,6 +7,7 @@ import {
 } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { PROFILE, PROJECTS, type Project, type ProjectId } from '../data/portfolio'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 import { gsap } from '../lib/gsap'
 import { KineticMarquee } from './KineticMarquee'
 import { MaskedHeading } from './MaskedHeading'
@@ -111,22 +112,14 @@ export function HeroWorkShowcase({
     manualOffset: 0,
   })
 
+  const prefersReducedMotion = useReducedMotion()
   const [hoveredItem, setHoveredItem] = useState<string | null>(null)
   const [isDraggingUi, setIsDraggingUi] = useState(false)
-  const [viewportMode, setViewportMode] = useState<{
-    readonly isDesktop: boolean
-    readonly reducedMotion: boolean
-  }>(() => {
-    if (typeof window === 'undefined') {
-      return { isDesktop: true, reducedMotion: false }
-    }
-    return {
-      isDesktop: window.innerWidth >= DESKTOP_FLIGHT_BREAKPOINT,
-      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    }
-  })
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= DESKTOP_FLIGHT_BREAKPOINT : true,
+  )
 
-  const flightEnabled = viewportMode.isDesktop && !viewportMode.reducedMotion
+  const flightEnabled = isDesktop && !prefersReducedMotion
 
   const measureGeometry = useCallback(() => {
     const container = containerRef.current
@@ -182,21 +175,15 @@ export function HeroWorkShowcase({
   }, [])
 
   useEffect(() => {
-    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const evaluateMode = () => {
-      setViewportMode({
-        isDesktop: window.innerWidth >= DESKTOP_FLIGHT_BREAKPOINT,
-        reducedMotion: mqReduced.matches,
-      })
+      setIsDesktop(window.innerWidth >= DESKTOP_FLIGHT_BREAKPOINT)
     }
 
     evaluateMode()
     window.addEventListener('resize', evaluateMode, { passive: true })
-    mqReduced.addEventListener('change', evaluateMode)
 
     return () => {
       window.removeEventListener('resize', evaluateMode)
-      mqReduced.removeEventListener('change', evaluateMode)
     }
   }, [])
 
@@ -211,7 +198,7 @@ export function HeroWorkShowcase({
     )
     if (targets.length === 0) return
 
-    if (viewportMode.reducedMotion) {
+    if (prefersReducedMotion) {
       gsap.set(targets, { opacity: 1, y: 0 })
       return
     }
@@ -234,7 +221,7 @@ export function HeroWorkShowcase({
     return () => {
       ctx.revert()
     }
-  }, [viewportMode.reducedMotion])
+  }, [prefersReducedMotion])
 
   useEffect(() => {
     measureGeometry()
@@ -271,11 +258,22 @@ export function HeroWorkShowcase({
     let smoothP = 0
     let initializedScroll = false
     let allLandedSettled = false
+    let isContainerVisible = true
     const hoverLifts = PROJECTS.map(() => 0)
     const landedFlags = PROJECTS.map(() => false)
 
+    // Jeda loop orbit saat seluruh showcase Hero + Karya berada di luar viewport
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isContainerVisible = entries[0]?.isIntersecting ?? true
+      },
+      { rootMargin: '160px 0px' },
+    )
+    if (containerRef.current) visibilityObserver.observe(containerRef.current)
+
     // Jalankan orbit & terbang kartu pada gsap.ticker agar 100% sinkron satu frame dengan Lenis
     const renderLoop = (_time: number, deltaTimeMs: number) => {
+      if (!isContainerVisible && !dragRef.current.isDragging) return
       const dt = Math.min(0.05, Math.max(0.001, deltaTimeMs / 1000))
       elapsed += dt
 
@@ -316,7 +314,7 @@ export function HeroWorkShowcase({
         : 1
 
       // Smooth lerp perlambatan saat hover kartu atau ikon tech stack (frame-rate independent)
-      const baseTargetSpeed = viewportMode.reducedMotion
+      const baseTargetSpeed = prefersReducedMotion
         ? 0
         : hoveredItemRef.current !== null
           ? 0.08
@@ -333,7 +331,7 @@ export function HeroWorkShowcase({
         }
       }
 
-      if (!viewportMode.reducedMotion && !drag.isDragging) {
+      if (!prefersReducedMotion && !drag.isDragging) {
         innerAngle += INNER_ORBIT_SPEED * speedMultiplier * dt
         outerAngle += OUTER_ORBIT_SPEED * speedMultiplier * dt
       }
@@ -381,7 +379,7 @@ export function HeroWorkShowcase({
 
           const rawX = Math.cos(angle) * outerRx
           const rawY = Math.sin(angle) * outerRy
-          const bobY = viewportMode.reducedMotion
+          const bobY = prefersReducedMotion
             ? 0
             : Math.sin(elapsed * 1.55 + i * 1.3) * 7 * orbitMotionFactor
 
@@ -418,7 +416,7 @@ export function HeroWorkShowcase({
         const rawX = Math.cos(angle) * innerRx
         const rawY = Math.sin(angle) * innerRy
         // Redam ayunan vertikal secara halus saat terbang agar kartu tidak naik-turun saat scroll pelan
-        const bobY = viewportMode.reducedMotion
+        const bobY = prefersReducedMotion
           ? 0
           : Math.sin(elapsed * 1.2 + i * 1.45) * 6 * orbitMotionFactor
 
@@ -520,10 +518,11 @@ export function HeroWorkShowcase({
 
     return () => {
       gsap.ticker.remove(renderLoop)
+      visibilityObserver.disconnect()
       resizeObserver.disconnect()
       window.removeEventListener('resize', measureGeometry)
     }
-  }, [flightEnabled, measureGeometry, viewportMode.reducedMotion])
+  }, [flightEnabled, measureGeometry, prefersReducedMotion])
 
   const handleStagePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { RotateCw } from 'lucide-react'
 import {
   ENGINEERING_PRINCIPLES,
@@ -20,6 +20,104 @@ const MAGNIFY_SCALE = 1.28
 interface FlipPrincipleCardProps {
   readonly principle: EngineeringPrinciple
   readonly reducedMotion: boolean
+}
+
+interface HalftoneBucket {
+  readonly opacity: number
+  readonly d: string
+}
+
+// Gabungkan bintang halftone ke dalam 4 bucket opacity agar hanya 4 node <path> per kartu (bukan puluhan node)
+const HALFTONE_BUCKETS: readonly HalftoneBucket[] = (() => {
+  const bucketDefs = [
+    { min: 0.08, max: 0.31, opacity: 0.032, parts: [] as string[] },
+    { min: 0.31, max: 0.54, opacity: 0.068, parts: [] as string[] },
+    { min: 0.54, max: 0.77, opacity: 0.112, parts: [] as string[] },
+    { min: 0.77, max: 1.01, opacity: 0.16, parts: [] as string[] },
+  ]
+
+  const width = 340
+  const height = 240
+  const stepX = 16
+  const stepY = 12
+
+  const rows = Math.ceil(height / stepY) + 1
+  const cols = Math.ceil(width / stepX) + 1
+
+  for (let row = 0; row <= rows; row += 1) {
+    const offsetX = row % 2 === 1 ? stepX * 0.5 : 0
+    const cy = row * stepY
+
+    for (let col = 0; col <= cols; col += 1) {
+      const cx = col * stepX + offsetX
+      const dx = (width - cx) / 210
+      const dy = cy / 155
+      const strength = 1 - Math.hypot(dx, dy)
+
+      if (strength <= 0.08) continue
+
+      const r = 0.8 + 7.2 * Math.pow(strength, 1.38)
+      const w = r * 0.17
+
+      const x0 = cx.toFixed(2)
+      const yTop = (cy - r).toFixed(2)
+      const yBot = (cy + r).toFixed(2)
+      const xRight = (cx + r).toFixed(2)
+      const xLeft = (cx - r).toFixed(2)
+      const y0 = cy.toFixed(2)
+      const wxPlus = (cx + w).toFixed(2)
+      const wxMinus = (cx - w).toFixed(2)
+      const wyPlus = (cy + w).toFixed(2)
+      const wyMinus = (cy - w).toFixed(2)
+
+      const d = `M${x0} ${yTop}Q${wxPlus} ${wyMinus} ${xRight} ${y0}Q${wxPlus} ${wyPlus} ${x0} ${yBot}Q${wxMinus} ${wyPlus} ${xLeft} ${y0}Q${wxMinus} ${wyMinus} ${x0} ${yTop}Z`
+
+      const bucket = bucketDefs.find((b) => strength >= b.min && strength < b.max)
+      if (bucket) {
+        bucket.parts.push(d)
+      }
+    }
+  }
+
+  return bucketDefs
+    .filter((b) => b.parts.length > 0)
+    .map((b) => ({ opacity: b.opacity, d: b.parts.join('') }))
+})()
+
+function CardCornerPattern() {
+  const gradId = useId()
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 340 240"
+      preserveAspectRatio="xMaxYMin slice"
+      className="pointer-events-none absolute top-0 right-0 z-0 h-[230px] w-[320px]"
+    >
+      <defs>
+        <linearGradient
+          id={gradId}
+          gradientUnits="userSpaceOnUse"
+          x1="340"
+          y1="0"
+          x2="55"
+          y2="205"
+        >
+          <stop offset="0%" stopColor="#E8EDF2" />
+          <stop offset="48%" stopColor="#BFC7D1" />
+          <stop offset="100%" stopColor="#8E97A3" />
+        </linearGradient>
+      </defs>
+      {HALFTONE_BUCKETS.map((bucket) => (
+        <path
+          key={bucket.opacity}
+          d={bucket.d}
+          fill={`url(#${gradId})`}
+          fillOpacity={bucket.opacity}
+        />
+      ))}
+    </svg>
+  )
 }
 
 function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps) {
@@ -150,8 +248,10 @@ function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps)
                   transform: 'rotateY(0deg) translateZ(1px)',
                 }
           }
-          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#27272A]/80 bg-[#121215] p-6 sm:p-8"
+          className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-[#27272A]/80 bg-[#121215] p-6 sm:p-8"
         >
+          <CardCornerPattern />
+
           <div className="relative z-10 mt-auto mb-auto">
             <h3 className="font-display text-2xl font-bold leading-[1.02] tracking-[-0.03em] text-[#FAFAFA] sm:text-[28px]">
               {principle.title}

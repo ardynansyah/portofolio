@@ -39,55 +39,79 @@ function DisciplineSchematic({
     const root = rootRef.current
     if (!root || reducedMotion) return
 
+    const tweens: gsap.core.Tween[] = []
     const ctx = gsap.context(() => {
       const sweepEl = root.querySelector<HTMLElement>('[data-gsap-sweep]')
       if (sweepEl) {
-        gsap.fromTo(
-          sweepEl,
-          { xPercent: -40 },
-          {
-            xPercent: 120,
-            duration: 2.8,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-          },
+        tweens.push(
+          gsap.fromTo(
+            sweepEl,
+            { xPercent: -40 },
+            {
+              xPercent: 120,
+              duration: 2.8,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+              paused: true,
+            },
+          ),
         )
       }
 
       const barEls = root.querySelectorAll<HTMLElement>('[data-gsap-bar]')
       barEls.forEach((bar, idx) => {
         const peak = Number(bar.dataset.peak ?? '0.8')
-        gsap.fromTo(
-          bar,
-          { scaleY: peak * 0.45, transformOrigin: 'bottom center' },
-          {
-            scaleY: peak,
-            duration: 0.75 + idx * 0.12,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-          },
+        tweens.push(
+          gsap.fromTo(
+            bar,
+            { scaleY: peak * 0.45, transformOrigin: 'bottom center' },
+            {
+              scaleY: peak,
+              duration: 0.75 + idx * 0.12,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+              paused: true,
+            },
+          ),
         )
       })
 
       const progressEl = root.querySelector<HTMLElement>('[data-gsap-progress]')
       if (progressEl) {
-        gsap.fromTo(
-          progressEl,
-          { scaleX: 0.15, transformOrigin: 'left center' },
-          {
-            scaleX: 1,
-            duration: 1.6,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-          },
+        tweens.push(
+          gsap.fromTo(
+            progressEl,
+            { scaleX: 0.15, transformOrigin: 'left center' },
+            {
+              scaleX: 1,
+              duration: 1.6,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+              paused: true,
+            },
+          ),
         )
       }
     }, root)
 
+    // Jalankan animasi diagram hanya saat terlihat di layar agar hemat CPU/GPU
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false
+        tweens.forEach((tw) => {
+          if (visible) tw.play()
+          else tw.pause()
+        })
+      },
+      { rootMargin: '80px 0px' },
+    )
+    observer.observe(root)
+
     return () => {
+      observer.disconnect()
       ctx.revert()
     }
   }, [id, reducedMotion])
