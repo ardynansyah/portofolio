@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { AboutManifesto } from './components/AboutManifesto'
+import { AwardsTurntable } from './components/AwardsTurntable'
 import { Footer } from './components/Footer'
 import { HeroWorkShowcase } from './components/HeroWorkShowcase'
 import { Navbar } from './components/Navbar'
@@ -70,6 +71,7 @@ export function App() {
             />
             <TechStackSticky />
             <ProcessMetrics />
+            <AwardsTurntable />
             <AboutManifesto />
           </main>
 

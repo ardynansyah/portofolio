@@ -76,6 +76,23 @@ export interface EngineeringPrinciple {
   readonly exampleNote: string
 }
 
+export interface AwardCertificate {
+  readonly id: string
+  readonly label: string
+  readonly placement: string
+  readonly competition: string
+  readonly organizer: string
+  readonly year: string
+  readonly category: string
+  readonly summary: string
+  readonly isDummy: boolean
+  /**
+   * Isi `imageUrl` (misalnya '/certificates/lomba-1.webp') untuk menampilkan
+   * scan atau foto sertifikat asli menggantikan template dummy.
+   */
+  readonly imageUrl?: string
+}
+
 export interface SocialLink {
   readonly label: string
   readonly handle: string
@@ -98,6 +115,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Karya', href: '#karya' },
   { label: 'Tech Stack', href: '#tech-stack' },
   { label: 'Proses', href: '#proses' },
+  { label: 'Prestasi', href: '#prestasi' },
   { label: 'Tentang', href: '#tentang' },
   { label: 'Kontak', href: '#kontak' },
 ]
@@ -341,6 +359,58 @@ export const ENGINEERING_PRINCIPLES: readonly EngineeringPrinciple[] = [
     description:
       'Tugas seperti tangkapan kamera WebRTC, olah gambar Canvas, alarm Web Audio, dan simpan data IndexedDB dijalankan langsung di sisi klien tanpa biaya server tambahan.',
     exampleNote: 'Diterapkan pada strip kamera GoPhotobooth dan alarm lokal Repulse',
+  },
+]
+
+export const AWARD_CERTIFICATES: readonly AwardCertificate[] = [
+  {
+    id: 'gtnic-2026',
+    label: 'Sertifikat 1',
+    placement: 'Peserta · Web Development',
+    competition: 'Garda Tech National Innovation Competition (GTNIC) 2026',
+    organizer: 'Garda Tech',
+    year: '14 November 2026',
+    category: 'Web Development',
+    summary:
+      'Berpartisipasi pada kategori lomba Web Development dengan tema "Innovation for a Better Future" yang diselenggarakan oleh Garda Tech.',
+    isDummy: false,
+    imageUrl: '/certificates/gtnic-2026.jpg',
+  },
+  {
+    id: 'sertifikat-2',
+    label: 'Sertifikat 2',
+    placement: 'Finalis · Frontend Challenge',
+    competition: 'Hackathon Aplikasi Web Modern',
+    organizer: 'Komunitas Developer Indonesia',
+    year: '2025',
+    category: 'Hackathon',
+    summary:
+      'Template sertifikat dummy kedua untuk kebutuhan tampilan meja putar. Siap diganti dengan data dan scan sertifikat asli.',
+    isDummy: true,
+  },
+  {
+    id: 'sertifikat-3',
+    label: 'Sertifikat 3',
+    placement: 'Best Technical Implementation',
+    competition: 'Festival Inovasi Teknologi Web',
+    organizer: 'Panitia Festival Teknologi',
+    year: '2025',
+    category: 'Inovasi Web',
+    summary:
+      'Template sertifikat dummy ketiga yang mengikuti rotasi setengah lingkaran di sisi kanan saat halaman digulir.',
+    isDummy: true,
+  },
+  {
+    id: 'sertifikat-4',
+    label: 'Sertifikat 4',
+    placement: 'Peserta Terbaik · React Track',
+    competition: 'Kompetisi Pemrograman Frontend',
+    organizer: 'Penyelenggara Kompetisi Web',
+    year: '2024',
+    category: 'Frontend',
+    summary:
+      'Template sertifikat dummy keempat. Dapat ditambah, dikurangi, atau diisi foto sertifikat lomba asli kapan saja.',
+    isDummy: true,
   },
 ]
 

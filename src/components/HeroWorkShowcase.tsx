@@ -11,6 +11,7 @@ import { PROFILE, PROJECTS, type Project, type ProjectId } from '../data/portfol
 import { KineticMarquee } from './KineticMarquee'
 import { MaskedHeading } from './MaskedHeading'
 import { ProjectPreviewMockup } from './ProjectPreviewMockup'
+import { WaveHeroTitle } from './WaveHeroTitle'
 
 interface HeroWorkShowcaseProps {
   readonly highlightedProjectId: ProjectId | null
@@ -76,8 +77,10 @@ const FLIGHT_CONFIG: readonly FlightTiming[] = [
   { start: 0.28, end: 0.95, arcX: 38 },
 ]
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+// Kurva C2-continuous (kecepatan & percepatan 0 di awal dan akhir) agar bebas sentakan saat scroll pelan
+function smootherstep(t: number): number {
+  const c = t < 0 ? 0 : t > 1 ? 1 : t
+  return c * c * c * (c * (c * 6 - 15) + 10)
 }
 
 export function HeroWorkShowcase({
@@ -234,25 +237,69 @@ export function HeroWorkShowcase({
     let innerAngle = 0.42
     let outerAngle = 0.9
     let speedMultiplier = 1
+    let smoothP = 0
+    let initializedScroll = false
+    let allLandedSettled = false
     const hoverLifts = PROJECTS.map(() => 0)
+    const landedFlags = PROJECTS.map(() => false)
 
     const renderLoop = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
       lastTime = now
       elapsed += dt
 
+      const { start, end } = flightRangeRef.current
+      const rawP = flightEnabled
+        ? Math.max(0, Math.min(1, (window.scrollY - start) / Math.max(1, end - start)))
+        : 0
+
+      if (!initializedScroll) {
+        smoothP = rawP
+        initializedScroll = true
+      } else if (flightEnabled) {
+        // Exponential smoothing bebas frame-rate (60Hz/120Hz) untuk meredam loncatan piksel scrollY saat scroll pelan
+        const followFactor = 1 - Math.exp(-15 * dt)
+        const deltaP = rawP - smoothP
+        if (Math.abs(deltaP) < 0.00015) {
+          smoothP = rawP
+        } else {
+          smoothP += deltaP * followFactor
+        }
+      } else {
+        smoothP = 0
+      }
+
+      // Hemat CPU/GPU penuh ketika seluruh kartu sudah mendarat tenang dan user berada di bawah #karya
+      if (flightEnabled && allLandedSettled && rawP >= 0.9998 && smoothP >= 0.9998) {
+        rafId = window.requestAnimationFrame(renderLoop)
+        return
+      }
+      allLandedSettled = false
+
+      const globalP = smoothP
       const stage = stageGeomRef.current
       const targets = targetGeomsRef.current
       const drag = dragRef.current
 
-      // Smooth lerp perlambatan saat hover kartu atau badge tech stack
-      const targetSpeed = viewportMode.reducedMotion ? 0 : hoveredItemRef.current !== null ? 0.08 : 1
-      speedMultiplier += (targetSpeed - speedMultiplier) * Math.min(1, dt * 6)
+      // Redam kecepatan orbit & ayunan bobbing secara mulus menuju 0 begitu user mulai menggulir turun
+      // agar kartu tidak bergetar/tertarik menyamping ketika melayang pelan ke grid #karya
+      const orbitMotionFactor = flightEnabled
+        ? 1 - smootherstep(Math.max(0, Math.min(1, globalP / 0.16)))
+        : 1
+
+      // Smooth lerp perlambatan saat hover kartu atau ikon tech stack (frame-rate independent)
+      const baseTargetSpeed = viewportMode.reducedMotion
+        ? 0
+        : hoveredItemRef.current !== null
+          ? 0.08
+          : 1
+      const targetSpeed = baseTargetSpeed * orbitMotionFactor
+      speedMultiplier += (targetSpeed - speedMultiplier) * (1 - Math.exp(-8 * dt))
 
       // Fisika inersia & damping setelah drag horizontal dilepas
       if (!drag.isDragging) {
-        drag.manualOffset += drag.angularVelocity * dt
-        drag.angularVelocity *= Math.pow(0.06, dt)
+        drag.manualOffset += drag.angularVelocity * dt * orbitMotionFactor
+        drag.angularVelocity *= Math.pow(0.05, dt)
         if (Math.abs(drag.angularVelocity) < 0.001) {
           drag.angularVelocity = 0
         }
@@ -263,19 +310,16 @@ export function HeroWorkShowcase({
         outerAngle += OUTER_ORBIT_SPEED * speedMultiplier * dt
       }
 
-      const { start, end } = flightRangeRef.current
-      const globalP = flightEnabled
-        ? Math.max(0, Math.min(1, (window.scrollY - start) / Math.max(1, end - start)))
-        : 0
-
-      // Fade lembut Hero teks kiri & dekorasi orbit (tangan + cincin + tech stack) saat mulai scroll turun
+      // Fade lembut Hero teks kiri & dekorasi orbit (tangan + cincin + ikon tech stack) saat mulai scroll turun
       if (flightEnabled && heroCopyRef.current) {
-        const heroFade = Math.max(0, Math.min(1, globalP / 0.34))
+        const heroFade = smootherstep(Math.max(0, Math.min(1, globalP / 0.34)))
         heroCopyRef.current.style.opacity = (1 - heroFade * 0.72).toFixed(3)
-        heroCopyRef.current.style.transform = `translate3d(0, ${(-heroFade * 24).toFixed(1)}px, 0)`
+        heroCopyRef.current.style.transform = `translate3d(0, ${(-heroFade * 24).toFixed(2)}px, 0)`
       }
 
-      const orbitFade = flightEnabled ? 1 - Math.max(0, Math.min(1, globalP / 0.3)) : 1
+      const orbitFade = flightEnabled
+        ? 1 - smootherstep(Math.max(0, Math.min(1, globalP / 0.3)))
+        : 1
       if (orbitDecorRef.current) {
         orbitDecorRef.current.style.opacity = orbitFade.toFixed(3)
       }
@@ -294,37 +338,43 @@ export function HeroWorkShowcase({
       const cosOuterTilt = Math.cos(OUTER_TILT_RAD)
       const sinOuterTilt = Math.sin(OUTER_TILT_RAD)
 
-      // 1. Update 5 node tech stack di lintasan orbit luar (relatif terhadap heroStage)
-      const stageLocalCx = stage.width * 0.48
-      const stageLocalCy = stage.height * 0.41
+      // 1. Update 5 ikon tech stack di lintasan orbit luar (relatif terhadap heroStage)
+      if (orbitFade > 0.004) {
+        const stageLocalCx = stage.width * 0.48
+        const stageLocalCy = stage.height * 0.41
 
-      for (let i = 0; i < ORBIT_TECH_NODES.length; i += 1) {
-        const badgeEl = techBadgeRefs.current[i]
-        if (!badgeEl) continue
+        for (let i = 0; i < ORBIT_TECH_NODES.length; i += 1) {
+          const badgeEl = techBadgeRefs.current[i]
+          if (!badgeEl) continue
 
-        const tech = ORBIT_TECH_NODES[i]
-        const baseAngle = (i / ORBIT_TECH_NODES.length) * Math.PI * 2
-        const angle = outerAngle + drag.manualOffset * 0.65 + baseAngle
+          const tech = ORBIT_TECH_NODES[i]
+          const baseAngle = (i / ORBIT_TECH_NODES.length) * Math.PI * 2
+          const angle = outerAngle + drag.manualOffset * 0.65 + baseAngle
 
-        const rawX = Math.cos(angle) * outerRx
-        const rawY = Math.sin(angle) * outerRy
-        const bobY = viewportMode.reducedMotion ? 0 : Math.sin(elapsed * 1.55 + i * 1.3) * 7
+          const rawX = Math.cos(angle) * outerRx
+          const rawY = Math.sin(angle) * outerRy
+          const bobY = viewportMode.reducedMotion
+            ? 0
+            : Math.sin(elapsed * 1.55 + i * 1.3) * 7 * orbitMotionFactor
 
-        const x = stageLocalCx + (rawX * cosOuterTilt - rawY * sinOuterTilt)
-        const y = stageLocalCy + (rawX * sinOuterTilt + rawY * cosOuterTilt) + bobY
+          const x = stageLocalCx + (rawX * cosOuterTilt - rawY * sinOuterTilt)
+          const y = stageLocalCy + (rawX * sinOuterTilt + rawY * cosOuterTilt) + bobY
 
-        const depthNorm = (Math.sin(angle) + 1) * 0.5
-        const isHovered = hoveredItemRef.current === `tech:${tech.id}`
-        const scale = (0.78 + depthNorm * 0.28) * (isHovered ? 1.18 : 1)
-        const opacity = (isHovered ? 1 : 0.48 + depthNorm * 0.52) * orbitFade
+          const depthNorm = (Math.sin(angle) + 1) * 0.5
+          const isHovered = globalP < 0.04 && hoveredItemRef.current === `tech:${tech.id}`
+          const scale = (0.78 + depthNorm * 0.28) * (isHovered ? 1.18 : 1)
+          const opacity = (isHovered ? 1 : 0.48 + depthNorm * 0.52) * orbitFade
 
-        badgeEl.style.opacity = opacity.toFixed(3)
-        badgeEl.style.zIndex = String(isHovered ? 60 : 8 + Math.round(depthNorm * 22))
-        badgeEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`
+          badgeEl.style.opacity = opacity.toFixed(3)
+          badgeEl.style.zIndex = String(isHovered ? 60 : 8 + Math.round(depthNorm * 22))
+          badgeEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`
+        }
       }
 
       // 2. Update 5 kartu proyek: mengorbit di atas tangan -> terlepas mulus terbang ke grid Selected Work
-      const isOrbitInteractive = globalP < 0.05
+      const isOrbitInteractive = globalP < 0.04
+      const hoverLerp = 1 - Math.exp(-12 * dt)
+      let everyCardLanded = flightEnabled && targets.length === PROJECTS.length
 
       for (let i = 0; i < PROJECTS.length; i += 1) {
         const flyingEl = flyingCardRefs.current[i]
@@ -339,15 +389,18 @@ export function HeroWorkShowcase({
 
         const rawX = Math.cos(angle) * innerRx
         const rawY = Math.sin(angle) * innerRy
-        const bobY = viewportMode.reducedMotion ? 0 : Math.sin(elapsed * 1.2 + i * 1.45) * 6
+        // Redam ayunan vertikal secara halus saat terbang agar kartu tidak naik-turun saat scroll pelan
+        const bobY = viewportMode.reducedMotion
+          ? 0
+          : Math.sin(elapsed * 1.2 + i * 1.45) * 6 * orbitMotionFactor
 
         const px = rawX * cosInnerTilt - rawY * sinInnerTilt
         const py = rawX * sinInnerTilt + rawY * cosInnerTilt + bobY
         const depthNorm = (Math.sin(angle) + 1) * 0.5
 
         const isHovered = isOrbitInteractive && hoveredItemRef.current === `project:${project.id}`
-        hoverLifts[i] += ((isHovered ? 1 : 0) - hoverLifts[i]) * 0.16
-        const lift = hoverLifts[i]
+        hoverLifts[i] += ((isHovered ? 1 : 0) - hoverLifts[i]) * hoverLerp
+        const lift = hoverLifts[i] * orbitMotionFactor
 
         const cardBoxW =
           flightEnabled && target
@@ -355,21 +408,24 @@ export function HeroWorkShowcase({
             : Math.min(230, Math.max(168, stage.width * 0.5))
         const cardBoxH = flightEnabled && target ? target.endHeight : cardBoxW * 0.625
 
-        // Skala perspektif alami saat mengorbit (kartu di depan lebih besar & tajam, di belakang mengecil)
+        // Skala perspektif alami saat mengorbit dengan pusat tepat di tengah kartu (origin-center)
         const desiredOrbitWidth = flightEnabled
           ? 142 + depthNorm * 72
           : Math.min(182, stage.width * 0.44) * (0.7 + depthNorm * 0.34)
         const orbitScale = (desiredOrbitWidth / Math.max(1, cardBoxW)) * (1 + lift * 0.12)
-        const orbitLeft = orbitCenterX + px - (cardBoxW * orbitScale) * 0.5
-        const orbitTop = orbitCenterY + py - (cardBoxH * orbitScale) * 0.5 - lift * 12
+        const startCenterX = orbitCenterX + px
+        const startCenterY = orbitCenterY + py - lift * 12
         const orbitRotate = -Math.cos(angle) * 5.2 * (1 - lift)
         const orbitOpacity = isHovered ? 1 : 0.46 + depthNorm * 0.54
 
         if (flightEnabled && target) {
           const localRaw = (globalP - cfg.start) / Math.max(0.01, cfg.end - cfg.start)
           const u = Math.max(0, Math.min(1, localRaw))
-          const e = easeInOutCubic(u)
-          const landed = u >= 0.995
+          const e = smootherstep(u)
+
+          // Histeresis tipis di ambang pendaratan agar scroll mikro tidak memicu kedip bolak-balik
+          const landed = landedFlags[i] ? u >= 0.992 : u >= 0.998
+          landedFlags[i] = landed
 
           const slotEl = targetSlotRefs.current[i]
           const metaEl = targetMetaRefs.current[i]
@@ -379,12 +435,18 @@ export function HeroWorkShowcase({
             flyingEl.style.visibility = 'hidden'
             flyingEl.style.pointerEvents = 'none'
           } else {
-            const arcOffset = Math.sin(u * Math.PI) * cfg.arcX
-            const x = orbitLeft + (target.endX - orbitLeft) * e + arcOffset
-            const y = orbitTop + (target.endY - orbitTop) * e
+            everyCardLanded = false
+            const endCenterX = target.endX + target.endWidth * 0.5
+            const endCenterY = target.endY + target.endHeight * 0.5
+            const arcOffset = Math.sin(e * Math.PI) * cfg.arcX
+
+            const centerX = startCenterX + (endCenterX - startCenterX) * e + arcOffset
+            const centerY = startCenterY + (endCenterY - startCenterY) * e
+            const tx = centerX - cardBoxW * 0.5
+            const ty = centerY - cardBoxH * 0.5
             const scale = orbitScale + (1 - orbitScale) * e
             const rotate = orbitRotate * (1 - e)
-            const opacity = orbitOpacity + (1 - orbitOpacity) * Math.min(1, u * 3.2)
+            const opacity = orbitOpacity + (1 - orbitOpacity) * smootherstep(Math.min(1, u * 3))
 
             flyingEl.style.visibility = 'visible'
             flyingEl.style.opacity = opacity.toFixed(3)
@@ -392,11 +454,11 @@ export function HeroWorkShowcase({
             flyingEl.style.zIndex = String(
               lift > 0.25
                 ? 55
-                : u > 0.02
+                : u > 0.08
                   ? 34 + i
                   : 12 + Math.round(depthNorm * 20),
             )
-            flyingEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg) scale(${scale.toFixed(4)})`
+            flyingEl.style.transform = `translate3d(${tx.toFixed(3)}px, ${ty.toFixed(3)}px, 0) rotate(${rotate.toFixed(3)}deg) scale(${scale.toFixed(5)})`
           }
 
           if (slotEl) {
@@ -405,18 +467,24 @@ export function HeroWorkShowcase({
 
           if (metaEl) {
             const metaProgress = Math.max(0, Math.min(1, (u - 0.72) / 0.28))
-            const metaEased = easeInOutCubic(metaProgress)
+            const metaEased = smootherstep(metaProgress)
             metaEl.style.opacity = metaEased.toFixed(3)
-            metaEl.style.transform = `translate3d(0, ${((1 - metaEased) * 14).toFixed(1)}px, 0)`
+            metaEl.style.transform = `translate3d(0, ${((1 - metaEased) * 14).toFixed(2)}px, 0)`
           }
         } else {
-          // Mode mobile / tablet / reduced-motion: tetap mengorbit mulus di atas tangan
+          everyCardLanded = false
+          const tx = startCenterX - cardBoxW * 0.5
+          const ty = startCenterY - cardBoxH * 0.5
           flyingEl.style.visibility = 'visible'
           flyingEl.style.opacity = orbitOpacity.toFixed(3)
           flyingEl.style.pointerEvents = 'auto'
           flyingEl.style.zIndex = String(lift > 0.25 ? 55 : 12 + Math.round(depthNorm * 20))
-          flyingEl.style.transform = `translate3d(${orbitLeft.toFixed(2)}px, ${orbitTop.toFixed(2)}px, 0) rotate(${orbitRotate.toFixed(2)}deg) scale(${orbitScale.toFixed(4)})`
+          flyingEl.style.transform = `translate3d(${tx.toFixed(3)}px, ${ty.toFixed(3)}px, 0) rotate(${orbitRotate.toFixed(3)}deg) scale(${orbitScale.toFixed(5)})`
         }
+      }
+
+      if (everyCardLanded && rawP >= 0.9998 && smoothP >= 0.9998) {
+        allLandedSettled = true
       }
 
       rafId = window.requestAnimationFrame(renderLoop)
@@ -489,7 +557,9 @@ export function HeroWorkShowcase({
               style={{
                 width: '380px',
                 height: '238px',
-                transformOrigin: 'top left',
+                transformOrigin: 'center center',
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
               }}
               className={`absolute top-0 left-0 cursor-pointer overflow-hidden rounded-xl border bg-[#121215] text-left transition-colors duration-200 will-change-transform ${
                 isHovered
@@ -509,12 +579,10 @@ export function HeroWorkShowcase({
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Kolom Kiri (6 kolom) */}
             <div ref={heroCopyRef} className="min-w-0 will-change-transform lg:col-span-6">
-              <MaskedHeading
-                as="h1"
+              <WaveHeroTitle
                 id="hero-heading"
                 lines={['Muhammad', 'Ardy Nansyah']}
                 accentDot
-                immediate
                 className="text-[clamp(2.55rem,8vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA] lg:text-[clamp(3.6rem,5.2vw,5.4rem)]"
               />
 
