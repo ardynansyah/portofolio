@@ -8,6 +8,7 @@ interface MaskedHeadingProps {
   readonly id?: string
   readonly className?: string
   readonly accentDot?: boolean
+  readonly dotClassName?: string
   readonly immediate?: boolean
 }
 
@@ -17,6 +18,7 @@ export function MaskedHeading({
   id,
   className = '',
   accentDot = false,
+  dotClassName = 'text-[#64DFDF]',
   immediate = false,
 }: MaskedHeadingProps) {
   const headingRef = useRef<HTMLHeadingElement | null>(null)
@@ -94,7 +96,7 @@ export function MaskedHeading({
               className="block will-change-transform"
             >
               {line}
-              {accentDot && isLast ? <span className="text-[#64DFDF]">.</span> : null}
+              {accentDot && isLast ? <span className={dotClassName}>.</span> : null}
             </span>
           </span>
         )

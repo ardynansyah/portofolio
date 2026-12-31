@@ -164,7 +164,7 @@ function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps)
           </div>
         </div>
 
-        {/* Sisi Belakang Kartu (seragam #64DFDF dengan paduan Clash Display + Satoshi seperti referensi) */}
+        {/* Sisi Belakang Kartu (seragam #64DFDF dengan paduan Clash Display + sans sistem) */}
         <div
           ref={backRef}
           style={

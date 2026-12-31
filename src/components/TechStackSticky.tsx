@@ -135,7 +135,7 @@ function DisciplineSchematic({
               fill="#A1A1AA"
               fontSize="11"
               fontWeight="500"
-              fontFamily="Satoshi, ui-sans-serif, system-ui, sans-serif"
+              fontFamily="var(--font-sans)"
             >
               React UI
             </text>
@@ -157,7 +157,7 @@ function DisciplineSchematic({
               fill="#FAFAFA"
               fontSize="11"
               fontWeight="500"
-              fontFamily="Satoshi, ui-sans-serif, system-ui, sans-serif"
+              fontFamily="var(--font-sans)"
             >
               Strict TS
             </text>
@@ -170,7 +170,7 @@ function DisciplineSchematic({
               fill="#A1A1AA"
               fontSize="11"
               fontWeight="500"
-              fontFamily="Satoshi, ui-sans-serif, system-ui, sans-serif"
+              fontFamily="var(--font-sans)"
             >
               Hooks
             </text>
@@ -183,7 +183,7 @@ function DisciplineSchematic({
               textAnchor="end"
               fill="#71717A"
               fontSize="10"
-              fontFamily="Satoshi, ui-sans-serif, system-ui, sans-serif"
+              fontFamily="var(--font-sans)"
             >
               render
             </text>
@@ -256,7 +256,7 @@ function DisciplineSchematic({
               Aa
             </span>
             <div className="space-y-0.5 text-right text-[11px] text-[#A1A1AA]">
-              <p className="font-medium text-[#FAFAFA]">Clash Display &middot; Satoshi</p>
+              <p className="font-medium text-[#FAFAFA]">Clash Display &middot; System Sans</p>
               <p>Grid editorial 12 kolom</p>
             </div>
           </div>

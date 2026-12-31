@@ -2,7 +2,7 @@
 
 @theme {
   --font-display: 'Clash Display', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Satoshi', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
 
   --color-obsidian: #09090B;
   --color-surface: #121215;

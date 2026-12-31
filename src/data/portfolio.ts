@@ -74,6 +74,15 @@ export interface EngineeringPrinciple {
   readonly exampleNote: string
 }
 
+export type AwardSurfaceTone = 'dark' | 'cyan' | 'light'
+
+export interface AwardTheme {
+  readonly bgBase: string
+  readonly bgHighlight: string
+  readonly bgDeep: string
+  readonly tone: AwardSurfaceTone
+}
+
 export interface AwardCertificate {
   readonly id: string
   readonly label: string
@@ -84,6 +93,7 @@ export interface AwardCertificate {
   readonly category: string
   readonly summary: string
   readonly isDummy: boolean
+  readonly theme: AwardTheme
   /**
    * Isi `imageUrl` (misalnya '/certificates/lomba-1.webp') untuk menampilkan
    * scan atau foto sertifikat asli menggantikan template dummy.
@@ -359,6 +369,12 @@ export const AWARD_CERTIFICATES: readonly AwardCertificate[] = [
       'Mengikuti lomba kategori Web Development bertema "Innovation for a Better Future" yang diadakan oleh Garda Tech.',
     isDummy: false,
     imageUrl: '/certificates/gtnic-2026.jpg',
+    theme: {
+      bgBase: '#0A0B0E',
+      bgHighlight: '#111318',
+      bgDeep: '#09090B',
+      tone: 'dark',
+    },
   },
   {
     id: 'sertifikat-2',
@@ -370,6 +386,13 @@ export const AWARD_CERTIFICATES: readonly AwardCertificate[] = [
     category: 'Hackathon',
     summary: 'Slot sementara untuk sertifikat lomba berikutnya.',
     isDummy: true,
+    imageUrl: '/certificates/dummy-cert-2.jpg',
+    theme: {
+      bgBase: '#113A40',
+      bgHighlight: '#1A545C',
+      bgDeep: '#0B282C',
+      tone: 'cyan',
+    },
   },
   {
     id: 'sertifikat-3',
@@ -381,6 +404,13 @@ export const AWARD_CERTIFICATES: readonly AwardCertificate[] = [
     category: 'Inovasi Web',
     summary: 'Slot sementara untuk sertifikat lomba berikutnya.',
     isDummy: true,
+    imageUrl: '/certificates/dummy-cert-3.jpg',
+    theme: {
+      bgBase: '#F4F6F6',
+      bgHighlight: '#FAFAFA',
+      bgDeep: '#ECEFEF',
+      tone: 'light',
+    },
   },
   {
     id: 'sertifikat-4',
@@ -392,6 +422,13 @@ export const AWARD_CERTIFICATES: readonly AwardCertificate[] = [
     category: 'Frontend',
     summary: 'Slot sementara untuk sertifikat lomba berikutnya.',
     isDummy: true,
+    imageUrl: '/certificates/dummy-cert-4.jpg',
+    theme: {
+      bgBase: '#0E0F13',
+      bgHighlight: '#16181F',
+      bgDeep: '#09090B',
+      tone: 'dark',
+    },
   },
 ]
 

@@ -37,8 +37,7 @@ Panduan struktur halaman, token warna, tipografi, animasi, dan standar penulisan
 | Peran | Font Family | Weight | Sumber | Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
 | **Display / Headline** | `Clash Display` | `600`, `700` | Fontshare CDN | Wordmark, headline Hero (`Muhammad Ardy Nansyah.`), marquee, judul section, judul kartu sticky, dan angka ringkasan (`tracking-[-0.03em]`, `leading-[0.94–0.95]`). |
-| **Body / UI** | `Satoshi` | `400`, `500`, `700` | Fontshare CDN | Navigasi, bio, deskripsi proyek, pernyataan di Tentang, tombol, dan teks UI (`14px–18px`). |
-| **Monospace / Metadata** | `JetBrains Mono` | `400`, `500` | Google Fonts | Label kategori, tag teknologi, indikator `CLARITY`, log terminal diagram, dan jam lokal Jakarta (`tabular-nums`). |
+| **Body / UI** | System Sans (`-apple-system`, `SF Pro Text`, `Helvetica Neue`, `system-ui`) | `400`, `500`, `700` | Sistem OS | Navigasi, bio, deskripsi proyek, metadata, pernyataan di Tentang, tombol, dan jam lokal Jakarta (`tabular-nums`). |
 
 ---
 

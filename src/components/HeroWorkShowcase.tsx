@@ -589,7 +589,7 @@ export function HeroWorkShowcase({
               }}
               className={`absolute top-0 left-0 cursor-pointer overflow-hidden rounded-xl border bg-[#121215] text-left transition-colors duration-200 will-change-transform ${
                 isHovered
-                  ? 'border-[#64DFDF] shadow-[0_28px_64px_-16px_rgba(0,0,0,0.92)]'
+                  ? 'border-[#52525B] shadow-[0_28px_64px_-16px_rgba(0,0,0,0.92)]'
                   : 'border-[#27272A] shadow-[0_20px_48px_-16px_rgba(0,0,0,0.85)]'
               }`}
             >
@@ -855,8 +855,8 @@ function ProjectGridCard({
         ref={slotRef}
         className={`aspect-[16/10] w-full overflow-hidden rounded-xl border bg-[#121215] transition-colors duration-200 ${
           isHighlighted
-            ? 'border-[#64DFDF] ring-1 ring-[#64DFDF]/70'
-            : 'border-[#27272A]/85 group-hover:border-[#64DFDF]/65'
+            ? 'border-[#71717A] ring-1 ring-white/15'
+            : 'border-[#27272A]/85 group-hover:border-[#52525B]'
         }`}
       >
         <div className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.025]">
