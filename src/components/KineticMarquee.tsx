@@ -98,7 +98,7 @@ export function KineticMarquee() {
   return (
     <div
       aria-hidden="true"
-      className="relative z-10 overflow-hidden border-y border-[#27272A]/60 bg-[#09090B]/55 py-5 sm:py-7"
+      className="relative z-10 overflow-hidden border-y border-[#27272A]/60 bg-[#09090B] py-5 sm:py-7"
     >
       {prefersReducedMotion ? (
         <div className="flex items-center justify-center overflow-hidden">

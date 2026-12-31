@@ -51,6 +51,10 @@ export function WaveHeroTitle({
   const entranceRefs = useRef<(HTMLSpanElement | null)[]>([])
   const charRefs = useRef<(HTMLSpanElement | null)[]>([])
   const centersRef = useRef<CharCenter[]>([])
+  const hasPlayedEntranceRef = useRef<boolean>(false)
+
+  // Kunci string primitif supaya re-render saat hover/klik kartu Hero tidak pernah mengulang animasi masuk
+  const linesKey = lines.join('\n')
 
   const pointerRef = useRef<{
     x: number
@@ -80,9 +84,10 @@ export function WaveHeroTitle({
   })
 
   const { tokenizedLines, totalChars } = useMemo(() => {
+    const stableLines = linesKey.split('\n')
     let cursor = 0
-    const built: CharToken[][] = lines.map((line, lineIndex) => {
-      const isLastLine = lineIndex === lines.length - 1
+    const built: CharToken[][] = stableLines.map((line, lineIndex) => {
+      const isLastLine = lineIndex === stableLines.length - 1
       const chars = Array.from(line)
       const tokens: CharToken[] = chars.map((ch, idx) => {
         const token: CharToken = {
@@ -113,13 +118,13 @@ export function WaveHeroTitle({
     })
 
     return { tokenizedLines: built, totalChars: cursor }
-  }, [accentDot, lines])
+  }, [accentDot, linesKey])
 
   const flatTokens = useMemo(() => tokenizedLines.flat(), [tokenizedLines])
 
   const fullAccessibleText = useMemo(
-    () => `${lines.join(' ')}${accentDot ? '.' : ''}`,
-    [accentDot, lines],
+    () => `${linesKey.replace(/\n/g, ' ')}${accentDot ? '.' : ''}`,
+    [accentDot, linesKey],
   )
 
   const measureCharCenters = useCallback(() => {
@@ -261,26 +266,42 @@ export function WaveHeroTitle({
     anim.rafId = window.requestAnimationFrame(tick)
   }, [flatTokens, prefersReducedMotion, totalChars])
 
+  // Animasi masuk per huruf: jalan sekali saja saat komponen pertama kali tampil
   useEffect(() => {
-    if (prefersReducedMotion) return
-
     const heading = headingRef.current
     const entranceEls = entranceRefs.current.filter((el): el is HTMLSpanElement => el !== null)
+    if (entranceEls.length === 0) return
+
+    if (prefersReducedMotion || hasPlayedEntranceRef.current) {
+      gsap.set(entranceEls, { yPercent: 0, opacity: 1 })
+      return
+    }
+
     const ctx = gsap.context(() => {
-      if (entranceEls.length > 0) {
-        gsap.fromTo(
-          entranceEls,
-          { yPercent: 118, opacity: 0 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            duration: 0.62,
-            stagger: 0.026,
-            ease: 'power3.out',
+      gsap.fromTo(
+        entranceEls,
+        { yPercent: 118, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.62,
+          stagger: 0.026,
+          ease: 'power3.out',
+          onComplete: () => {
+            hasPlayedEntranceRef.current = true
           },
-        )
-      }
+        },
+      )
     }, heading ?? undefined)
+
+    return () => {
+      ctx.revert()
+    }
+  }, [linesKey, prefersReducedMotion])
+
+  // Listener resize & pembersihan rAF hover ripple (terpisah dari animasi masuk)
+  useEffect(() => {
+    if (prefersReducedMotion) return
 
     const handleResize = () => {
       if (pointerRef.current.active) {
@@ -291,7 +312,6 @@ export function WaveHeroTitle({
     window.addEventListener('resize', handleResize, { passive: true })
     const animState = animRef.current
     return () => {
-      ctx.revert()
       window.removeEventListener('resize', handleResize)
       if (animState.rafId !== 0) {
         window.cancelAnimationFrame(animState.rafId)

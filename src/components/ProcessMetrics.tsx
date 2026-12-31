@@ -130,7 +130,7 @@ export function ProcessMetrics() {
         <MaskedHeading
           as="h2"
           id="process-heading"
-          lines={['Cara kerja dari kode', 'sampai rilis']}
+          lines={['Alur kerja', 'tiap proyek']}
           accentDot
           className="text-[clamp(2.2rem,5.2vw,4.4rem)] font-bold leading-[0.94] tracking-[-0.03em] text-[#FAFAFA]"
         />

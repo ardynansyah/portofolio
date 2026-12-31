@@ -21,14 +21,18 @@ export function MaskedHeading({
 }: MaskedHeadingProps) {
   const headingRef = useRef<HTMLHeadingElement | null>(null)
   const lineRefs = useRef<(HTMLSpanElement | null)[]>([])
+  const hasPlayedRef = useRef<boolean>(false)
   const prefersReducedMotion = useReducedMotion()
+
+  // Kunci string primitif agar re-render induk (jam footer, hover kartu, ganti tab) tidak memicu ulang animasi
+  const linesKey = lines.join('\n')
 
   useEffect(() => {
     const heading = headingRef.current
     const targets = lineRefs.current.filter((el): el is HTMLSpanElement => el !== null)
     if (!heading || targets.length === 0) return
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || hasPlayedRef.current) {
       gsap.set(targets, { yPercent: 0 })
       return
     }
@@ -43,6 +47,9 @@ export function MaskedHeading({
             duration: 0.65,
             stagger: 0.08,
             ease: 'power3.out',
+            onComplete: () => {
+              hasPlayedRef.current = true
+            },
           },
         )
       } else {
@@ -54,6 +61,9 @@ export function MaskedHeading({
             duration: 0.65,
             stagger: 0.08,
             ease: 'power3.out',
+            onComplete: () => {
+              hasPlayedRef.current = true
+            },
             scrollTrigger: {
               trigger: heading,
               start: 'top 92%',
@@ -67,7 +77,7 @@ export function MaskedHeading({
     return () => {
       ctx.revert()
     }
-  }, [immediate, lines, prefersReducedMotion])
+  }, [immediate, linesKey, prefersReducedMotion])
 
   const Tag = as
 

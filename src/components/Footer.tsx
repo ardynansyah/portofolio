@@ -108,7 +108,7 @@ export function Footer() {
   const externalSocialLinks = SOCIAL_LINKS.filter((link) => link.external)
 
   return (
-    <footer ref={footerRef} id="kontak" className="relative bg-[#09090B]/90">
+    <footer ref={footerRef} id="kontak" className="relative bg-[#09090B]">
       <div className="mx-auto max-w-[1360px] px-5 pt-24 pb-8 sm:px-8 sm:pt-28 lg:px-12 lg:pt-32">
         {/* Bagian atas: Ajakan kolaborasi + Aksi langsung di kiri, Indeks navigasi & sosial di kanan */}
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-10">
@@ -121,8 +121,8 @@ export function Footer() {
             />
 
             <p className="mt-6 max-w-[46ch] text-sm leading-[1.65] text-[#A1A1AA] sm:text-base">
-              Tersedia untuk posisi Frontend Web Developer maupun pengerjaan aplikasi web berbasis
-              React, TypeScript, dan Tailwind CSS dari Jakarta.
+              Terbuka untuk posisi Frontend Web Developer atau proyek aplikasi web React dan
+              TypeScript, berbasis di Jakarta.
             </p>
 
             {/* Aksi kontak langsung tanpa kotak pembungkus */}

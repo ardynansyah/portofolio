@@ -400,7 +400,7 @@ export function AboutManifesto() {
     <section
       id="tentang"
       aria-label="Tentang dan Pendekatan"
-      className="relative border-b border-[#27272A]/60"
+      className="relative border-b border-[#27272A]/60 bg-[#0D0D10]"
     >
       <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
         {/* Teks pernyataan besar dengan tanda kutip geometris & lensa kaca pembesar bulat */}
@@ -452,7 +452,7 @@ export function AboutManifesto() {
                   backdropFilter: 'blur(12px) saturate(140%)',
                   WebkitBackdropFilter: 'blur(12px) saturate(140%)',
                   background:
-                    'radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.14) 0%, rgba(100, 223, 223, 0.07) 36%, rgba(9, 9, 11, 0.9) 100%)',
+                    'radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.14) 0%, rgba(100, 223, 223, 0.07) 36%, rgba(13, 13, 16, 0.92) 100%)',
                   boxShadow:
                     'inset 0 1.5px 1px rgba(255, 255, 255, 0.42), inset 0 -12px 24px rgba(100, 223, 223, 0.14), inset 0 0 22px rgba(255, 255, 255, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.85)',
                 }}

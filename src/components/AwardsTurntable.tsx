@@ -303,7 +303,7 @@ export function AwardsTurntable() {
       ref={sectionRef}
       id="prestasi"
       aria-labelledby="awards-heading"
-      className={`relative border-b border-[#27272A]/60 ${scrollDriven ? 'lg:h-[340vh]' : ''}`}
+      className={`relative border-b border-[#27272A]/60 bg-[#09090B] ${scrollDriven ? 'lg:h-[340vh]' : ''}`}
     >
       <div
         className={
@@ -358,8 +358,8 @@ export function AwardsTurntable() {
 
             <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-[#A1A1AA]">
               {scrollDriven
-                ? 'Gulir halaman atau pilih tombol di bawah untuk memutar meja sertifikat di sisi kanan.'
-                : 'Pilih nomor atau tombol panah untuk memutar daftar sertifikat lomba.'}
+                ? 'Scroll atau klik kartu di samping untuk memutar daftar sertifikat.'
+                : 'Pilih nomor atau tombol panah untuk mengganti sertifikat.'}
             </p>
 
             {/* Detail Sertifikat Aktif (sinkron dengan rotasi meja GSAP ScrollTrigger) */}

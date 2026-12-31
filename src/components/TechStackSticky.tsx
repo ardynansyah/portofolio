@@ -487,12 +487,6 @@ function StickyBookSheet({ card, index, reducedMotion, veilRef }: StickyBookShee
           style={{ backgroundColor: sheetBg }}
           className="relative w-full overflow-hidden border-t border-b border-[#27272A] shadow-[0_-18px_48px_-22px_rgba(0,0,0,0.92)]"
         >
-          {/* Tekstur titik halus di sudut kanan atas */}
-          <div
-            aria-hidden="true"
-            className="card-dot-matrix pointer-events-none absolute top-0 right-0 h-64 w-72 opacity-35 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]"
-          />
-
           {/* Lapisan redup lembut saat halaman berikutnya naik menutupi (dikendalikan GSAP ScrollTrigger) */}
           <div
             ref={veilRef}
@@ -584,7 +578,7 @@ export function TechStackSticky() {
     <section
       id="tech-stack"
       aria-labelledby="tech-stack-heading"
-      className="relative border-b border-[#27272A]/60"
+      className="relative border-b border-[#27272A]/60 bg-[#09090B]"
     >
       {/* Header section tetap sejajar kontainer editorial */}
       <div className="mx-auto max-w-[1360px] px-5 pt-16 pb-10 sm:px-8 sm:pt-20 sm:pb-12 lg:px-12 lg:pt-22 lg:pb-12">
@@ -601,8 +595,7 @@ export function TechStackSticky() {
 
           <div className="lg:col-span-5 lg:text-right">
             <p className="max-w-[42ch] text-sm leading-relaxed text-[#A1A1AA] sm:text-base lg:ml-auto">
-              Teknologi yang dipakai langsung di kelima proyek di atas, dari penulisan komponen
-              sampai rilis produksi
+              Alat dan bahasa yang dipakai sehari-hari saat mengerjakan proyek di atas
             </p>
           </div>
         </div>

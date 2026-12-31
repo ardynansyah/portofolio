@@ -616,9 +616,9 @@ export function HeroWorkShowcase({
                 ref={heroBioRef}
                 className="mt-6 max-w-[48ch] text-base leading-[1.65] text-[#A1A1AA] sm:text-lg"
               >
-                <span className="font-medium text-[#FAFAFA]">{PROFILE.role}</span> di Jakarta.
-                Membangun aplikasi web dengan React, TypeScript, Tailwind CSS, dan API browser
-                seperti WebRTC, Web Audio, serta HTML5 Canvas.
+                <span className="font-medium text-[#FAFAFA]">{PROFILE.role}</span> asal Jakarta.
+                Sehari-hari membuat aplikasi web dengan React, TypeScript, dan fitur bawaan browser
+                tanpa perlu backend berat.
               </p>
 
               <div
@@ -763,7 +763,7 @@ export function HeroWorkShowcase({
       <section
         id="karya"
         aria-labelledby="selected-work-heading"
-        className="relative border-b border-[#27272A]/60"
+        className="relative border-b border-[#27272A]/60 bg-[#0C0C0F]"
       >
         <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
           {/* Header Selected Work */}
@@ -779,8 +779,7 @@ export function HeroWorkShowcase({
             </div>
 
             <p className="max-w-[38ch] text-sm leading-relaxed text-[#A1A1AA] sm:text-right sm:text-base">
-              Lima aplikasi web yang berjalan langsung di browser, dari kasir suara warung sampai
-              kamera WebRTC
+              Proyek web yang pernah dikerjakan dan dipakai langsung di browser
             </p>
           </div>
 

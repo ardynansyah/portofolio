@@ -115,7 +115,7 @@ export function ParticleCanvas() {
       if (clarityContainerRef.current) {
         const scrollRatio = window.scrollY / Math.max(1, window.innerHeight)
         const hudOpacity =
-          scrollRatio > 2.3 ? 0 : scrollRatio > 1.8 ? 1 - (scrollRatio - 1.8) / 0.5 : 1
+          scrollRatio > 0.95 ? 0 : scrollRatio > 0.65 ? 1 - (scrollRatio - 0.65) / 0.3 : 1
         clarityContainerRef.current.style.opacity = hudOpacity.toFixed(3)
       }
     }
@@ -389,11 +389,38 @@ export function ParticleCanvas() {
       }
     }
 
+    const visibleParticleSections = new Set<Element>()
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleParticleSections.add(entry.target)
+          } else {
+            visibleParticleSections.delete(entry.target)
+          }
+        }
+      },
+      { rootMargin: '120px 0px' },
+    )
+
+    const observedIds = ['beranda', 'proses']
+    for (const id of observedIds) {
+      const el = document.getElementById(id)
+      if (el) sectionObserver.observe(el)
+    }
+
     const tick = (nowMs: number) => {
-      if (document.visibilityState === 'visible') {
+      const shouldRender =
+        document.visibilityState === 'visible' &&
+        (visibleParticleSections.size > 0 || window.scrollY <= height * 1.15)
+
+      if (shouldRender) {
         drawFrame(nowMs, true)
       } else {
         lastTimeMs = nowMs
+        if (clarityContainerRef.current && window.scrollY > height * 1.15) {
+          clarityContainerRef.current.style.opacity = '0'
+        }
       }
       animationFrameId = window.requestAnimationFrame(tick)
     }
@@ -453,6 +480,7 @@ export function ParticleCanvas() {
 
     return () => {
       window.cancelAnimationFrame(animationFrameId)
+      sectionObserver.disconnect()
       window.removeEventListener('resize', resizeCanvas)
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('pointerdown', handlePointerDown)
