@@ -67,13 +67,6 @@ export interface EngineeringMetric {
   readonly sublabel: string
 }
 
-export interface EngineeringPrinciple {
-  readonly code: string
-  readonly title: string
-  readonly description: string
-  readonly exampleNote: string
-}
-
 export interface AwardCertificate {
   readonly id: string
   readonly label: string
@@ -311,40 +304,22 @@ export const ENGINEERING_METRICS: readonly EngineeringMetric[] = [
 ]
 
 export const MANIFESTO_TEXT =
-  'Saya membuat aplikasi web yang ringan, cepat dibuka di HP, dan langsung berjalan di browser dengan React serta TypeScript.'
+  "I've learned that people will forget what you said, people will forget what you did, but people will never forget how you made them feel."
 
 export const MANIFESTO_ACCENT_WORDS: readonly string[] = [
-  'ringan,',
-  'cepat',
-  'HP,',
-  'browser',
-  'React',
-  'TypeScript.',
+  'learned',
+  'never',
+  'forget',
+  'how',
+  'made',
+  'feel.',
 ]
 
-export const ENGINEERING_PRINCIPLES: readonly EngineeringPrinciple[] = [
-  {
-    code: 'P-01',
-    title: 'Ringan dan cepat dibuka',
-    description:
-      'Library yang dipasang cuma yang benar-benar dipakai. Aset gambar dikompres dan animasi dibatasi di transform serta opacity supaya tetap lancar di HP biasa.',
-    exampleNote: 'Dipakai di build Vite UD Tresnojoyo dan portofolio ini',
-  },
-  {
-    code: 'P-02',
-    title: 'TypeScript strict sejak awal',
-    description:
-      'Props, struktur data, dan state ditulis pakai strict mode tanpa any. Kalau ada data yang meleset, error-nya langsung ketahuan saat compile sebelum naik ke produksi.',
-    exampleNote: 'Dipakai di state keranjang Notara dan timer Repulse',
-  },
-  {
-    code: 'P-03',
-    title: 'Maksimalkan API browser',
-    description:
-      'Kamera WebRTC, olah gambar Canvas, alarm Web Audio, sampai simpan data IndexedDB bisa langsung jalan di browser pengguna tanpa perlu server tambahan.',
-    exampleNote: 'Dipakai di strip kamera GoPhotobooth dan alarm lokal Repulse',
-  },
-]
+export const QUOTE_AUTHOR = {
+  name: 'Maya Angelou',
+  subtitle: 'Writer & Poet',
+  avatarUrl: '/quote-author.jpg',
+} as const
 
 export const AWARD_CERTIFICATES: readonly AwardCertificate[] = [
   {

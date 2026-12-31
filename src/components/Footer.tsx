@@ -55,13 +55,39 @@ export function Footer() {
     }
   }, [prefersReducedMotion])
 
+  // Jalankan interval jam WIB hanya saat footer mendekati atau terlihat di layar agar tidak re-render tiap detik di atas halaman
   useEffect(() => {
-    const intervalId = window.setInterval(() => {
+    const footer = footerRef.current
+    if (!footer) return
+
+    let intervalId: number | null = null
+
+    const startClock = () => {
+      if (intervalId !== null) return
       setJakartaTime(formatJakartaTime(new Date()))
-    }, 1000)
+      intervalId = window.setInterval(() => {
+        setJakartaTime(formatJakartaTime(new Date()))
+      }, 1000)
+    }
+
+    const stopClock = () => {
+      if (intervalId === null) return
+      window.clearInterval(intervalId)
+      intervalId = null
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) startClock()
+        else stopClock()
+      },
+      { rootMargin: '120px 0px' },
+    )
+    observer.observe(footer)
 
     return () => {
-      window.clearInterval(intervalId)
+      observer.disconnect()
+      stopClock()
     }
   }, [])
 

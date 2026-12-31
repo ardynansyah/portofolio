@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { RotateCw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import {
-  ENGINEERING_PRINCIPLES,
   MANIFESTO_ACCENT_WORDS,
   MANIFESTO_TEXT,
   PROFILE,
-  type EngineeringPrinciple,
+  QUOTE_AUTHOR,
 } from '../data/portfolio'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { gsap } from '../lib/gsap'
+import { DotPortraitCanvas } from './DotPortraitCanvas'
+import { MaskedHeading } from './MaskedHeading'
 
 interface WordCenter {
   readonly x: number
@@ -16,291 +16,6 @@ interface WordCenter {
 }
 
 const MAGNIFY_SCALE = 1.28
-
-interface FlipPrincipleCardProps {
-  readonly principle: EngineeringPrinciple
-  readonly reducedMotion: boolean
-}
-
-interface HalftoneBucket {
-  readonly opacity: number
-  readonly d: string
-}
-
-// Gabungkan bintang halftone ke dalam 4 bucket opacity agar hanya 4 node <path> per kartu (bukan puluhan node)
-const HALFTONE_BUCKETS: readonly HalftoneBucket[] = (() => {
-  const bucketDefs = [
-    { min: 0.08, max: 0.31, opacity: 0.032, parts: [] as string[] },
-    { min: 0.31, max: 0.54, opacity: 0.068, parts: [] as string[] },
-    { min: 0.54, max: 0.77, opacity: 0.112, parts: [] as string[] },
-    { min: 0.77, max: 1.01, opacity: 0.16, parts: [] as string[] },
-  ]
-
-  const width = 340
-  const height = 240
-  const stepX = 16
-  const stepY = 12
-
-  const rows = Math.ceil(height / stepY) + 1
-  const cols = Math.ceil(width / stepX) + 1
-
-  for (let row = 0; row <= rows; row += 1) {
-    const offsetX = row % 2 === 1 ? stepX * 0.5 : 0
-    const cy = row * stepY
-
-    for (let col = 0; col <= cols; col += 1) {
-      const cx = col * stepX + offsetX
-      const dx = (width - cx) / 210
-      const dy = cy / 155
-      const strength = 1 - Math.hypot(dx, dy)
-
-      if (strength <= 0.08) continue
-
-      const r = 0.8 + 7.2 * Math.pow(strength, 1.38)
-      const w = r * 0.17
-
-      const x0 = cx.toFixed(2)
-      const yTop = (cy - r).toFixed(2)
-      const yBot = (cy + r).toFixed(2)
-      const xRight = (cx + r).toFixed(2)
-      const xLeft = (cx - r).toFixed(2)
-      const y0 = cy.toFixed(2)
-      const wxPlus = (cx + w).toFixed(2)
-      const wxMinus = (cx - w).toFixed(2)
-      const wyPlus = (cy + w).toFixed(2)
-      const wyMinus = (cy - w).toFixed(2)
-
-      const d = `M${x0} ${yTop}Q${wxPlus} ${wyMinus} ${xRight} ${y0}Q${wxPlus} ${wyPlus} ${x0} ${yBot}Q${wxMinus} ${wyPlus} ${xLeft} ${y0}Q${wxMinus} ${wyMinus} ${x0} ${yTop}Z`
-
-      const bucket = bucketDefs.find((b) => strength >= b.min && strength < b.max)
-      if (bucket) {
-        bucket.parts.push(d)
-      }
-    }
-  }
-
-  return bucketDefs
-    .filter((b) => b.parts.length > 0)
-    .map((b) => ({ opacity: b.opacity, d: b.parts.join('') }))
-})()
-
-function CardCornerPattern() {
-  const gradId = useId()
-
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 340 240"
-      preserveAspectRatio="xMaxYMin slice"
-      className="pointer-events-none absolute top-0 right-0 z-0 h-[230px] w-[320px]"
-    >
-      <defs>
-        <linearGradient
-          id={gradId}
-          gradientUnits="userSpaceOnUse"
-          x1="340"
-          y1="0"
-          x2="55"
-          y2="205"
-        >
-          <stop offset="0%" stopColor="#E8EDF2" />
-          <stop offset="48%" stopColor="#BFC7D1" />
-          <stop offset="100%" stopColor="#8E97A3" />
-        </linearGradient>
-      </defs>
-      {HALFTONE_BUCKETS.map((bucket) => (
-        <path
-          key={bucket.opacity}
-          d={bucket.d}
-          fill={`url(#${gradId})`}
-          fillOpacity={bucket.opacity}
-        />
-      ))}
-    </svg>
-  )
-}
-
-function FlipPrincipleCard({ principle, reducedMotion }: FlipPrincipleCardProps) {
-  const [isFlipped, setIsFlipped] = useState(false)
-  const lastPointerTypeRef = useRef<string>('mouse')
-  const card3dRef = useRef<HTMLDivElement | null>(null)
-  const frontRef = useRef<HTMLDivElement | null>(null)
-  const backRef = useRef<HTMLDivElement | null>(null)
-  const angleProxyRef = useRef<{ angle: number }>({ angle: 0 })
-
-  const applyAngleVisuals = useCallback((angle: number) => {
-    const card3d = card3dRef.current
-    const front = frontRef.current
-    const back = backRef.current
-    if (!card3d || !front || !back) return
-
-    const midWeight = 1 - Math.abs(angle - 90) / 90
-    const openWeight = angle / 180
-    const scale = 1 + midWeight * 0.025 + openWeight * 0.01
-    const liftY = -(midWeight * 4 + openWeight * 2)
-
-    card3d.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateY(${angle.toFixed(2)}deg)`
-
-    const frontOpacity = angle <= 86 ? 1 : angle >= 90 ? 0 : (90 - angle) / 4
-    const backOpacity = angle <= 90 ? 0 : angle >= 94 ? 1 : (angle - 90) / 4
-
-    front.style.opacity = frontOpacity.toFixed(3)
-    back.style.opacity = backOpacity.toFixed(3)
-  }, [])
-
-  const setFlipped = useCallback(
-    (next: boolean) => {
-      setIsFlipped(next)
-      if (reducedMotion) return
-
-      gsap.to(angleProxyRef.current, {
-        angle: next ? 180 : 0,
-        duration: 0.72,
-        ease: 'power3.out',
-        overwrite: 'auto',
-        onUpdate: () => {
-          applyAngleVisuals(angleProxyRef.current.angle)
-        },
-      })
-    },
-    [applyAngleVisuals, reducedMotion],
-  )
-
-  useEffect(() => {
-    const proxy = angleProxyRef.current
-    if (reducedMotion) {
-      gsap.killTweensOf(proxy)
-      proxy.angle = 0
-      if (card3dRef.current) {
-        card3dRef.current.style.transform = ''
-      }
-      return
-    }
-
-    applyAngleVisuals(proxy.angle)
-    return () => {
-      gsap.killTweensOf(proxy)
-    }
-  }, [applyAngleVisuals, reducedMotion])
-
-  return (
-    <div
-      onPointerEnter={(event) => {
-        if (event.pointerType !== 'touch') {
-          setFlipped(true)
-        }
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType !== 'touch') {
-          setFlipped(false)
-        }
-      }}
-      style={{ perspective: '1500px' }}
-      className="relative h-[280px] w-full sm:h-[304px]"
-    >
-      <button
-        type="button"
-        onPointerDown={(event) => {
-          lastPointerTypeRef.current = event.pointerType
-        }}
-        onClick={(event) => {
-          if (lastPointerTypeRef.current === 'touch' || event.detail === 0) {
-            setFlipped(!isFlipped)
-          }
-        }}
-        onFocus={(event) => {
-          if (event.currentTarget.matches(':focus-visible')) {
-            setFlipped(true)
-          }
-        }}
-        onBlur={() => setFlipped(false)}
-        aria-pressed={isFlipped}
-        aria-label={`${principle.title}. ${principle.description} ${principle.exampleNote}`}
-        className="absolute inset-0 z-20 cursor-pointer rounded-2xl bg-transparent"
-      />
-
-      <div
-        ref={card3dRef}
-        aria-hidden="true"
-        style={
-          reducedMotion
-            ? undefined
-            : {
-                transformStyle: 'preserve-3d',
-                WebkitTransformStyle: 'preserve-3d',
-              }
-        }
-        className="pointer-events-none relative h-full w-full will-change-transform"
-      >
-        {/* Sisi Depan Kartu */}
-        <div
-          ref={frontRef}
-          style={
-            reducedMotion
-              ? {
-                  opacity: isFlipped ? 0 : 1,
-                  transition: 'opacity 220ms ease',
-                }
-              : {
-                  opacity: 1,
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  transform: 'rotateY(0deg) translateZ(1px)',
-                }
-          }
-          className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-[#27272A]/80 bg-[#121215] p-6 sm:p-8"
-        >
-          <CardCornerPattern />
-
-          <div className="relative z-10 mt-auto mb-auto">
-            <h3 className="font-display text-2xl font-bold leading-[1.02] tracking-[-0.03em] text-[#FAFAFA] sm:text-[28px]">
-              {principle.title}
-            </h3>
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between border-t border-[#27272A]/60 pt-4 text-xs text-[#71717A]">
-            <span>Arahkan kursor untuk detail</span>
-            <RotateCw className="h-3.5 w-3.5 text-[#71717A]" strokeWidth={1.6} aria-hidden="true" />
-          </div>
-        </div>
-
-        {/* Sisi Belakang Kartu (seragam #64DFDF dengan paduan Clash Display + sans sistem) */}
-        <div
-          ref={backRef}
-          style={
-            reducedMotion
-              ? {
-                  opacity: isFlipped ? 1 : 0,
-                  transition: 'opacity 220ms ease',
-                }
-              : {
-                  opacity: 0,
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  transform: 'rotateY(180deg) translateZ(1px)',
-                }
-          }
-          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#7CE8E8] bg-[#64DFDF] p-6 shadow-[0_18px_38px_-16px_rgba(0,0,0,0.55)] sm:p-8"
-        >
-          <div className="relative z-10">
-            <h3 className="font-display text-2xl font-bold leading-[1.02] tracking-[-0.03em] text-[#09090B] sm:text-[28px]">
-              {principle.title}
-            </h3>
-            <p className="mt-4 text-[15px] leading-[1.58] font-normal text-[#09090B]/88 sm:text-base">
-              {principle.description}
-            </p>
-          </div>
-
-          <div className="relative z-10 border-t border-[#09090B]/15 pt-3.5">
-            <p className="text-xs leading-relaxed font-medium text-[#09090B]/70">
-              {principle.exampleNote}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 export function AboutManifesto() {
   const quoteContainerRef = useRef<HTMLDivElement | null>(null)
@@ -348,6 +63,9 @@ export function AboutManifesto() {
   }, [words.length])
 
   useEffect(() => {
+    const containerEl = quoteContainerRef.current
+    if (!containerEl) return
+
     if (prefersReducedMotion) {
       for (let i = 0; i < words.length; i += 1) {
         const span = wordRefs.current[i]
@@ -357,6 +75,7 @@ export function AboutManifesto() {
     }
 
     let rafId = 0
+    let isNearViewport = false
     let initialized = false
     let currentX = 0
     let currentY = 0
@@ -378,12 +97,10 @@ export function AboutManifesto() {
       const rect = container.getBoundingClientRect()
       const vh = window.innerHeight
 
-      // Hitung progress langsung dari posisi aktual viewport (selalu akurat saat resize/HMR)
       const startY = vh * 0.86
       const endY = vh * 0.24 - rect.height
       const p = Math.max(0, Math.min(1, (startY - rect.top) / Math.max(1, startY - endY)))
 
-      // Sinkronkan nyala kata dasar hanya ketika progress berubah
       const total = centers.length
       if (Math.abs(p - lastP) > 0.0004) {
         lastP = p
@@ -418,7 +135,6 @@ export function AboutManifesto() {
         currentY += (targetY - currentY) * 0.2
       }
 
-      // Lensa selalu tampil penuh selama blok teks berada di dalam layar
       const isInViewport = rect.bottom > 40 && rect.top < vh - 40
       const targetOpacity = isInViewport ? 1 : 0
       const targetScale = isInViewport ? 1 : 0.86
@@ -446,18 +162,17 @@ export function AboutManifesto() {
       lensEl.style.opacity = currentOpacity.toFixed(3)
       lensEl.style.transform = `translate3d(${lensLeft.toFixed(2)}px, ${lensTop.toFixed(2)}px, 0) scale(${currentScale.toFixed(3)})`
 
-      // Pembesaran optik presisi: titik (currentX, currentY) jatuh tepat di pusat lensa (r, r)
       const cloneTx = r - currentX * MAGNIFY_SCALE
       const cloneTy = r - currentY * MAGNIFY_SCALE
       cloneEl.style.transform = `translate3d(${cloneTx.toFixed(2)}px, ${cloneTy.toFixed(2)}px, 0) scale(${MAGNIFY_SCALE})`
 
-      // Lanjutkan frame hanya saat lensa masih bergerak agar hover kartu tidak terganggu repaint idle
       if (!isSettled) {
         rafId = window.requestAnimationFrame(tick)
       }
     }
 
     const scheduleTick = () => {
+      if (!isNearViewport) return
       if (rafId === 0) {
         rafId = window.requestAnimationFrame(tick)
       }
@@ -465,30 +180,39 @@ export function AboutManifesto() {
 
     const handleResize = () => {
       measureWords()
-      scheduleTick()
+      if (isNearViewport && rafId === 0) {
+        rafId = window.requestAnimationFrame(tick)
+      }
     }
 
     measureWords()
-    scheduleTick()
 
-    const resizeObserver = new ResizeObserver(() => {
-      handleResize()
-    })
-    if (quoteContainerRef.current) {
-      resizeObserver.observe(quoteContainerRef.current)
-    }
-    window.addEventListener('resize', handleResize, { passive: true })
+    // Aktifkan listener scroll kaca pembesar hanya saat blok kutipan dekat/di dalam viewport
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isNearViewport = entries[0]?.isIntersecting ?? false
+        if (isNearViewport) {
+          scheduleTick()
+        } else if (rafId !== 0) {
+          window.cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+      },
+      { rootMargin: '180px 0px' },
+    )
+    visibilityObserver.observe(containerEl)
+
+    const resizeObserver = new ResizeObserver(handleResize)
+    resizeObserver.observe(containerEl)
     window.addEventListener('scroll', scheduleTick, { passive: true })
-    void document.fonts.ready.then(() => {
-      handleResize()
-    })
+    void document.fonts.ready.then(handleResize)
 
     return () => {
       if (rafId !== 0) {
         window.cancelAnimationFrame(rafId)
       }
+      visibilityObserver.disconnect()
       resizeObserver.disconnect()
-      window.removeEventListener('resize', handleResize)
       window.removeEventListener('scroll', scheduleTick)
     }
   }, [measureWords, prefersReducedMotion, words.length])
@@ -499,12 +223,90 @@ export function AboutManifesto() {
   return (
     <section
       id="tentang"
-      aria-label="Tentang dan Pendekatan"
+      aria-labelledby="about-heading"
       className="relative border-b border-[#27272A]/60 bg-[#0D0D10]"
     >
       <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-        {/* Teks pernyataan besar dengan tanda kutip geometris & lensa kaca pembesar bulat */}
-        <div className="max-w-[1220px]">
+        {/* ==================== ABOUT ME SPLIT: PERKENALAN KIRI + POTRET DOT INTERAKTIF KANAN ==================== */}
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Kolom Kiri: Heading & Bio Lugas */}
+          <div className="lg:col-span-6">
+            <MaskedHeading
+              as="h2"
+              id="about-heading"
+              lines={['Tentang saya']}
+              accentDot
+              className="text-[clamp(2.4rem,5.4vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.03em] text-[#FAFAFA]"
+            />
+
+            <p className="mt-6 max-w-[36ch] text-xl font-medium leading-[1.35] tracking-[-0.02em] text-[#FAFAFA] sm:text-2xl">
+              Mahasiswa S1 di Universitas Gunadarma dan {PROFILE.role} yang berbasis di{' '}
+              <span className="text-[#64DFDF]">Jakarta, Indonesia.</span>
+            </p>
+
+            <div className="mt-6 max-w-[52ch] space-y-4 text-sm leading-[1.7] text-[#A1A1AA] sm:text-[15px]">
+              <p>
+                Saat ini saya menjalani studi S1 di Universitas Gunadarma sambil mendalami
+                pengembangan frontend dengan React, TypeScript, dan Tailwind CSS. Saya paling
+                menikmati bagian ngulik detail tampilan, tata letak, sampai transisi animasi
+                langsung di browser supaya setiap halaman terasa cepat dan rapi saat dipakai.
+              </p>
+              <p>
+                Di luar kuliah dan ngoding, saya rutin nge-gym. Kebiasaan itu juga yang mendorong
+                saya membangun proyek dari kebutuhan nyata di sekitar, seperti aplikasi pencatat
+                latihan Repulse dan beberapa proyek web lainnya, sambil ikut kompetisi pengembangan
+                web untuk terus mengasah eksekusi di lapangan.
+              </p>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#kontak"
+                className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FAFAFA] px-6 text-sm font-bold text-[#09090B] transition-[background-color,transform] duration-150 hover:bg-[#64DFDF] active:scale-[0.98]"
+              >
+                <span>Hubungi saya</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#27272A] bg-[#121215] px-5 text-sm font-medium text-[#FAFAFA] transition-colors duration-150 hover:border-[#52525B]"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight
+                  className="h-4 w-4 text-[#A1A1AA] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#64DFDF]"
+                  aria-hidden="true"
+                />
+              </a>
+            </div>
+          </div>
+
+          {/* Kolom Kanan: Potret Titik Interaktif + Nama di bawah gambar */}
+          <div className="relative lg:col-span-6">
+            <div className="mx-auto flex w-full max-w-[440px] flex-col items-center sm:max-w-[480px] lg:mr-0 lg:ml-auto lg:max-w-[520px]">
+              <DotPortraitCanvas
+                src="/portrait-cutout.png"
+                alt="Potret titik interaktif Muhammad Ardy Nansyah"
+              />
+              <div className="mt-4 text-center">
+                <p className="font-display text-lg font-bold tracking-[-0.02em] text-[#FAFAFA] sm:text-xl">
+                  {PROFILE.fullName}
+                </p>
+                <p className="mt-1 text-xs text-[#71717A]">
+                  Arahkan kursor atau klik potret untuk memecah titik
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ==================== KUTIPAN + LENSA KACA PEMBESAR ==================== */}
+        <div className="mt-20 max-w-[1220px] border-t border-[#27272A]/60 pt-16 sm:mt-24 sm:pt-20">
           <svg
             viewBox="0 0 112 72"
             fill="none"
@@ -558,11 +360,11 @@ export function AboutManifesto() {
                 }}
                 className="pointer-events-none absolute top-0 left-0 z-20 overflow-hidden rounded-full border border-[#FAFAFA]/25 will-change-transform"
               >
-                {/* Kloning teks terzoom optik 1.28x tepat di bawah lensa */}
+                {/* Klon teks beresolusi penuh yang diperbesar 1.28x tepat di titik fokus lensa */}
                 <p
                   ref={cloneTextRef}
                   style={{ transformOrigin: '0 0' }}
-                  className={`${manifestoTypographyClass} pointer-events-none absolute top-0 left-0 will-change-transform select-none`}
+                  className={`pointer-events-none absolute top-0 left-0 select-none will-change-transform ${manifestoTypographyClass}`}
                 >
                   {words.map((word, index) => (
                     <span
@@ -591,36 +393,23 @@ export function AboutManifesto() {
             )}
           </div>
 
-          {/* Atribusi profil */}
+          {/* Atribusi tokoh kutipan */}
           <div className="mt-12 flex items-center gap-4 border-t border-[#27272A]/60 pt-6">
             <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#27272A] bg-[#121215]">
               <img
-                src="/avatar.jpg"
-                alt={PROFILE.fullName}
+                src={QUOTE_AUTHOR.avatarUrl}
+                alt={QUOTE_AUTHOR.name}
                 width={48}
                 height={48}
                 loading="lazy"
-                className="h-full w-full object-cover object-[50%_26%]"
+                className="h-full w-full object-cover object-center"
               />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#FAFAFA]">{PROFILE.fullName}</p>
-              <p className="mt-0.5 text-xs text-[#A1A1AA]">
-                {PROFILE.role} &middot; {PROFILE.location}
-              </p>
+              <p className="text-sm font-bold text-[#FAFAFA]">{QUOTE_AUTHOR.name}</p>
+              <p className="mt-0.5 text-xs text-[#A1A1AA]">{QUOTE_AUTHOR.subtitle}</p>
             </div>
           </div>
-        </div>
-
-        {/* 3 Kartu Prinsip Engineering (Flip Card 3D saat hover/klik) */}
-        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {ENGINEERING_PRINCIPLES.map((principle) => (
-            <FlipPrincipleCard
-              key={principle.code}
-              principle={principle}
-              reducedMotion={prefersReducedMotion}
-            />
-          ))}
         </div>
       </div>
     </section>

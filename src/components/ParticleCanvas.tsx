@@ -474,7 +474,6 @@ export function ParticleCanvas() {
     window.addEventListener('resize', resizeCanvas, { passive: true })
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
     window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-    window.addEventListener('mouseleave', handleMouseLeave)
     document.addEventListener('mouseleave', handleMouseLeave)
     reducedMotionQuery.addEventListener('change', handleMotionChange)
 
@@ -484,7 +483,6 @@ export function ParticleCanvas() {
       window.removeEventListener('resize', resizeCanvas)
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('pointerdown', handlePointerDown)
-      window.removeEventListener('mouseleave', handleMouseLeave)
       document.removeEventListener('mouseleave', handleMouseLeave)
       reducedMotionQuery.removeEventListener('change', handleMotionChange)
     }

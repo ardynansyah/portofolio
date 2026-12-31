@@ -229,7 +229,6 @@ export function HeroWorkShowcase({
       measureGeometry()
     })
     if (containerRef.current) resizeObserver.observe(containerRef.current)
-    window.addEventListener('resize', measureGeometry, { passive: true })
     void document.fonts.ready.then(() => {
       measureGeometry()
     })
@@ -520,7 +519,6 @@ export function HeroWorkShowcase({
       gsap.ticker.remove(renderLoop)
       visibilityObserver.disconnect()
       resizeObserver.disconnect()
-      window.removeEventListener('resize', measureGeometry)
     }
   }, [flightEnabled, measureGeometry, prefersReducedMotion])
 
